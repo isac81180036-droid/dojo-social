@@ -930,7 +930,7 @@ const RESULTS = { ouro: ["Ouro", "#EAB308"], prata: ["Prata", "#CBD5E1"], bronze
 const RULES = { minPresence: 75, minFO: 0 };
 
 const beltsFor = (s) => (s.kid ? KIDS : ADULT);
-const project = (id) => db.projects.find((p) => p.id === id) || { id: "", name: "Sem projeto", city: "", color: "#52525B" };
+const project = (id) => db.projects.find((p) => p.id === id) || { id: "", name: "Sem academia", city: "", color: "#52525B" };
 const beltOf = (s) => beltsFor(s).find((b) => b[0] === s.belt) || beltsFor(s)[0];
 const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const initials = (n) => n.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -1052,7 +1052,7 @@ function seed() {
   const posts = [
     { id: "n1", pid: "p1", by: "t2", byKind: "staff", photo: "", caption: "Treino de passagem fechado com chave de ouro. Turma adulto firme na sexta!", tags: ["s1", "s4", "s7", "s8"], at: hourAgo(3), likes: ["t1", "s1", "s4", "t3"], comments: [{ id: "k1", by: "t1", text: "Oss! Turma crescendo.", at: hourAgo(2) }] },
     { id: "n2", pid: "p3", by: "t6", byKind: "staff", photo: "", caption: "Turminha infantil aprendendo queda hoje. Puro sorriso no fim do treino.", tags: ["s17", "s18"], at: hourAgo(21), likes: ["t1", "t5", "s16"], comments: [] },
-    { id: "n3", pid: "p2", by: "t5", byKind: "staff", photo: "", caption: "Projeto Jiu-Jitsu para Todos: 28 alunos no tatame nesta semana. Gratidão aos apoiadores!", tags: ["s13", "s14", "s15"], at: hourAgo(29), likes: ["t2", "s13", "t6", "s1", "t1"], comments: [{ id: "k2", by: "t2", text: "Parabéns pelo trabalho, professor!", at: hourAgo(26) }] },
+    { id: "n3", pid: "p2", by: "t5", byKind: "staff", photo: "", caption: "Turma cheia: 28 alunos no tatame nesta semana. Oss!", tags: ["s13", "s14", "s15"], at: hourAgo(29), likes: ["t2", "s13", "t6", "s1", "t1"], comments: [{ id: "k2", by: "t2", text: "Parabéns pelo trabalho, professor!", at: hourAgo(26) }] },
     { id: "n4", pid: "p1", by: "s1", byKind: "student", photo: "", caption: "Primeiro treino depois da competição. Voltando com tudo!", tags: ["s1", "s5"], at: hourAgo(50), likes: ["t2", "t3"], comments: [] },
     { id: "n5", pid: "p1", by: "t3", byKind: "staff", photo: "", caption: "Fim de treino da turma infantil: todo mundo dobrando o kimono e arrumando o tatame.", tags: ["s2", "s3", "s6", "s9", "s11"], at: hourAgo(74), likes: ["t1", "t4", "s2"], comments: [] }
   ];
@@ -1076,7 +1076,7 @@ const state = {
   nickname: "", isKid: false, belt: "branca", degrees: 0, lastGrad: "",
   callDate: TODAY(), callClass: null, q: "", aud: "Todos", sel: null, tab: "fo",
   week: iso(mondayOf(today())), gfilter: "elegivel", from: "alunos", feed: "todos", frole: null, iper: 30,
-  reqPid: null, mProj: "", mCity: "", mName: "", mEmail: "", mBelt: "preta", mDeg: 0, mKind: "social"
+  reqPid: null, mProj: "", mCity: "", mName: "", mEmail: "", mBelt: "preta", mDeg: 0, mKind: "academia"
 };
 
 /* Tema: claro (padrão, branco amarelado) ou escuro, escolhido pela pessoa e lembrado neste navegador */
@@ -1211,13 +1211,13 @@ async function loadProjectList() {
     const projects = mapProjects(await rpc("list_projects", {}, !session));
     if (!state.user) { db.projects = projects; db.staff = extHeads(projects, null); }
     render();
-  } catch (e) { toast("Sem conexão para carregar os projetos."); }
+  } catch (e) { toast("Sem conexão para carregar as academias."); }
 }
 
 /* aplica a resposta do servidor (get_data) */
 function applyServer(r) {
   if (!r || !r.member) return false;
-  if (r.removed) { forceLogout("Sua conta não faz mais parte do projeto. Fale com o Professor."); return false; }
+  if (r.removed) { forceLogout("Sua conta não faz mais parte da academia. Fale com o Professor."); return false; }
   const own = r.project_id, projects = mapProjects(r.projects);
   const remote = {};
   DATA_KEYS.forEach((k) => { remote[k] = (r.data || {})[k] ?? (OBJ_KEYS.includes(k) ? {} : []); });
@@ -1245,7 +1245,7 @@ async function afterAuth() {
       resetSync(); state.user = null; db.projects = mapProjects(r.projects); db.staff = extHeads(db.projects, null);
       Object.assign(state, { screen: "tipo", password: "", password2: "", sheet: null });
       render(); window.scrollTo(0, 0);
-      toast("Seu e-mail ainda não está em nenhum projeto. Escolha: aluno ou professor.");
+      toast("Seu e-mail ainda não está em nenhuma academia. Escolha: aluno ou professor.");
       return false;
     }
     resetSync();
@@ -1694,8 +1694,8 @@ const auth = {
       <h1 class="big">Criar conta</h1>
       <p class="lead">Como você vai usar o Dojo Fácil?</p>
       <div class="stack" style="gap:12px">
-        <button class="switch-row" style="margin:0" data-a="goAuth" data-to="profile"><span class="bdg">${icon("person")}</span><span class="grow">Sou aluno<small>Ou responsável por um aluno. Escolha o projeto em que treina e peça para entrar.</small></span>${chev()}</button>
-        <button class="switch-row" style="margin:0" data-a="goAuth" data-to="mestre"><span class="bdg">${icon("belt")}</span><span class="grow">Sou professor ou dono de academia<small>Cadastre seu projeto social ou sua academia e aprove os alunos que pedirem para entrar.</small></span>${chev()}</button>
+        <button class="switch-row" style="margin:0" data-a="goAuth" data-to="profile"><span class="bdg">${icon("person")}</span><span class="grow">Sou aluno<small>Ou responsável por um aluno. Escolha a academia em que treina e peça para entrar.</small></span>${chev()}</button>
+        <button class="switch-row" style="margin:0" data-a="goAuth" data-to="mestre"><span class="bdg">${icon("belt")}</span><span class="grow">Sou professor ou dono de academia<small>Cadastre sua academia e aprove os alunos que pedirem para entrar.</small></span>${chev()}</button>
       </div>
       <div class="signup"><span>Já tem conta?</span><button class="link" data-a="goAuth" data-to="login">Entrar</button></div>
     </div>`,
@@ -1704,12 +1704,12 @@ const auth = {
   mestre: () => `
     <div class="screen onb">
       <div class="onb-top"><button class="sq-btn" data-a="goAuth" data-to="tipo" aria-label="Voltar">${icon("back", "")}</button></div>
-      <h1 class="big">Cadastre seu projeto ou academia</h1>
-      <p class="lead">Você será o Professor responsável pelo projeto. Os alunos vão encontrar o projeto no cadastro e pedir para entrar, e você aceita ou recusa.</p>
+      <h1 class="big">Cadastre sua academia</h1>
+      <p class="lead">Você será o Professor responsável pela academia. Os alunos vão encontrar a academia no cadastro e pedir para entrar, e você aceita ou recusa.</p>
       <form id="mestreForm" novalidate>
         ${mKindPicker()}
-        <h2>Projeto</h2>
-        ${field({ id: "mProj", label: (state.mKind || "social") === "academia" ? "Nome da academia" : "Nome do projeto", ic: "grid", placeholder: "Ex.: Guerreiros do Tatame", value: state.mProj })}
+        <h2>Academia</h2>
+        ${field({ id: "mProj", label: "Nome da academia", ic: "grid", placeholder: "Ex.: Guerreiros do Tatame", value: state.mProj })}
         ${field({ id: "mCity", label: "Cidade · UF", ic: "home", placeholder: "Ex.: Macapá · AP", value: state.mCity })}
         <h2 style="margin-top:8px">Seus dados</h2>
         ${field({ id: "mName", label: "Nome completo", ic: "person", placeholder: "Seu nome e sobrenome", value: state.mName })}
@@ -1720,7 +1720,7 @@ const auth = {
           <div class="field"><label class="lbl" for="mDeg">Graus</label><div class="box"><select id="mDeg">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}" ${String(state.mDeg) === String(n) ? "selected" : ""}>${DEG_LABEL(n)}</option>`).join("")}</select></div></div>
         </div>
         ${CLOUD && !(session && session.email === (state.mEmail || "").trim().toLowerCase()) ? passFields() : ""}
-        <button class="btn" type="submit" style="margin-top:8px">Cadastrar meu projeto</button>
+        <button class="btn" type="submit" style="margin-top:8px">Cadastrar minha academia</button>
       </form>
       <div class="signup"><span>Já tem conta?</span><button class="link" data-a="goAuth" data-to="login">Entrar</button></div>
     </div>`,
@@ -1732,8 +1732,8 @@ const auth = {
         <button class="sq-btn" data-a="goAuth" data-to="warrior" aria-label="Voltar">${icon("back", "")}</button>
         <div class="steps" role="img" aria-label="Etapa 3 de 3"><span class="on"></span><span class="on"></span><span class="on"></span></div>
       </div>
-      <h1 class="big">Escolha seu projeto</h1>
-      <p class="lead">Toque no projeto em que você treina. O Professor recebe seu pedido e aprova sua entrada.</p>
+      <h1 class="big">Escolha sua academia</h1>
+      <p class="lead">Toque na academia em que você treina. O Professor recebe seu pedido e aprova sua entrada.</p>
       <form id="projetoForm" novalidate>
         ${projectPicker()}
         <button class="btn" type="submit" style="margin-top:18px" ${state.reqPid ? "" : "disabled"}>Solicitar entrada</button>
@@ -1749,11 +1749,11 @@ const auth = {
       <div class="onb-top">${logo("sm")}</div>
       <div class="hello" style="margin-bottom:22px">
         <span class="eyebrow">${icon(refused ? "close" : "hand", "i", "width:18px;height:18px")}${refused ? "Pedido não aceito" : "Pedido enviado"}</span>
-        <h2>${refused ? "Escolha outro projeto" : `Oss, ${esc(display(s))}!`}</h2>
+        <h2>${refused ? "Escolha outra academia" : `Oss, ${esc(display(s))}!`}</h2>
         <p>${refused ? `O ${headTitle(s.pid)} de <b>${esc(p.name || "")}</b> não aceitou o pedido.` : `Seu pedido para entrar em <b>${esc(p.name || "")}</b> está com ${m ? `o ${roleLabel(m)} ${esc(m.name.split(" ")[0])}` : "o Professor"}.`}</p>
       </div>
       ${refused
-        ? `<p class="lead" style="margin-top:0">Se você treina em outro projeto, escolha abaixo e peça para entrar.</p>
+        ? `<p class="lead" style="margin-top:0">Se você treina em outra academia, escolha abaixo e peça para entrar.</p>
            ${projectPicker(s.pid)}
            <button class="btn" data-a="reRequest" style="margin-top:18px" ${state.reqPid && state.reqPid !== s.pid ? "" : "disabled"}>Pedir para entrar</button>`
         : `<p class="lead" style="margin-top:0">Assim que o Professor aceitar, o app abre para você sozinho. Pode fechar e voltar depois.</p>
@@ -1783,8 +1783,8 @@ const emailTaken = (e) => { e = (e || "").trim().toLowerCase(); return db.studen
 const pendingOf = () => { if (!state.user || isStaff()) return null; const s = student(state.user.studentId); return s && s.req ? s : null; };
 function projectPicker(exclude) {
   const list = joinableProjects().filter((p) => p.id !== exclude).sort((a, b) => a.name.localeCompare(b.name));
-  if (!list.length) return `<div class="panel">${empty("Nenhum projeto disponível", "Peça ao seu Professor para cadastrar o projeto no Dojo Fácil.")}</div>`;
-  return `<div class="panel" style="padding:0 16px" role="radiogroup" aria-label="Projetos">${list.map((p) => {
+  if (!list.length) return `<div class="panel">${empty("Nenhuma academia disponível", "Peça ao seu Professor para cadastrar a academia no Dojo Fácil.")}</div>`;
+  return `<div class="panel" style="padding:0 16px" role="radiogroup" aria-label="Academias">${list.map((p) => {
     const m = mestreOf(p.id), n = CLOUD ? p.count || 0 : db.students.filter((s) => s.pid === p.id && s.active).length, on = state.reqPid === p.id;
     return `<button type="button" class="row" role="radio" aria-checked="${on}" data-a="pickProj" data-v="${p.id}">
       <span class="av" style="background:${p.color};color:#FFFFFF">${esc(projInitials(p.name))}</span>
@@ -2074,11 +2074,10 @@ views.aluno = () => {
       <div style="margin:18px 0 6px">${beltBig(s)}</div>
       <p class="muted small" style="margin:6px 0 16px">Faixa ${beltOf(s)[1]} · ${s.degrees} ${s.degrees === 1 ? "grau" : "graus"} · última graduação ${br(s.lastGrad)}</p>
       <div class="facts">
-        <div><span>Projeto</span><b>${esc(project(s.pid).name)}</b></div>
-        <div><span>Entrada no projeto</span><b>${br(s.joined)}</b></div>
+        <div><span>Academia</span><b>${esc(project(s.pid).name)}</b></div>
+        <div><span>Entrada na academia</span><b>${br(s.joined)}</b></div>
         <div><span>Kimono</span><b>${esc(s.kimono || "—")}</b></div>
         <div><span>Escola</span><b>${esc(s.school || "—")}</b></div>
-        <div><span>Situação social</span><b>${esc(s.social || "—")}</b></div>
         <div><span>Responsável</span><b>${esc(s.guardian || "—")}</b></div>
         <div><span>Telefone</span><b>${esc(s.phone || "—")}</b></div>
       </div>
@@ -2288,9 +2287,9 @@ function postCard(p) {
   return `<article class="pc" style="--c:${pr.color}">
     <div class="pc-media ${isVid ? "is-video" : ""}">
       ${isVid
-        ? `<video class="pc-img" data-vpath="${esc(p.video)}" ${p.poster ? `poster="${p.poster}"` : ""} controls playsinline preload="none" aria-label="Vídeo do treino do projeto ${esc(pr.name)}"></video>`
+        ? `<video class="pc-img" data-vpath="${esc(p.video)}" ${p.poster ? `poster="${p.poster}"` : ""} controls playsinline preload="none" aria-label="Vídeo do treino da academia ${esc(pr.name)}"></video>`
         : p.photo
-        ? `<img class="pc-img" src="${p.photo}" alt="Foto do fim do treino do projeto ${esc(pr.name)}" loading="lazy">`
+        ? `<img class="pc-img" src="${p.photo}" alt="Foto do fim do treino da academia ${esc(pr.name)}" loading="lazy">`
         : `<div class="pc-img ph"><span class="ph-b">${icon("camera", "")}</span><span>Sem foto</span></div>`}
       <div class="pc-top">
         ${isVid ? `<span class="pc-vtag">${icon("play", "")}Vídeo do treino${dur ? ` · ${dur}` : ""}</span>` : `<span class="pc-who">${avat(a.name, a.photo)}<span class="grow"><b>${esc(a.name)}</b><small>${esc(a.sub)} · ${whenLabel(p.at)}</small></span></span>`}
@@ -2351,7 +2350,7 @@ views.mural = () => {
       ${story("videos", "Vídeos do treino", `${nVid} ${nVid === 1 ? "vídeo" : "vídeos"}`, "background:var(--ink);color:var(--ground)", icon("play", ""))}
       ${db.projects.map((p) => story(p.id, p.name, `${countOf(p.id)} posts${p.id === myPid() ? " · meu" : ""}`, `background:${p.color};color:#FFFFFF`, projInitials(p.name))).join("")}
     </div>
-    <p class="mural-sum">Últimos 7 dias: <b>${ofWeek.length}</b> ${ofWeek.length === 1 ? "publicação" : "publicações"} · <b>${tagged}</b> alunos marcados · <b>${db.projects.length}</b> projetos na rede</p>
+    <p class="mural-sum">Últimos 7 dias: <b>${ofWeek.length}</b> ${ofWeek.length === 1 ? "publicação" : "publicações"} · <b>${tagged}</b> alunos marcados · <b>${db.projects.length}</b> academias na rede</p>
     <div class="mural">
       <div class="feed">
         ${list.map(postCard).join("") || `<div class="panel">${empty("Nenhuma publicação aqui", "Tire uma foto no fim do treino e marque quem estava no tatame.")}</div>`}
@@ -2361,12 +2360,12 @@ views.mural = () => {
         ${group("Semana na rede", "", `<div class="rail-stats">
           <div><b>${ofWeek.length}</b><span>Posts · 7 dias</span></div>
           <div><b>${tagged}</b><span>Alunos marcados</span></div>
-          <div><b>${db.projects.length}</b><span>Projetos</span></div>
+          <div><b>${db.projects.length}</b><span>Academias</span></div>
         </div>`)}
         ${top ? group("Destaque da rede", `<span class="pill pos">${top.likes.length} Oss</span>`, `
           <p class="muted" style="margin:0 0 10px;line-height:1.5;font-size:14px">${esc(top.caption.slice(0, 110))}${top.caption.length > 110 ? "…" : ""}</p>
           <div class="meta"><span class="dotmark" style="background:${project(top.pid).color}"></span><span>${esc(project(top.pid).name)} · ${whenLabel(top.at)}</span></div>`) : ""}
-        ${group("Projetos da rede", "", db.projects.map((p) => `<button class="rail-item" data-a="feed" data-v="${p.id}">
+        ${group("Academias da rede", "", db.projects.map((p) => `<button class="rail-item" data-a="feed" data-v="${p.id}">
             <span class="dotmark" style="background:${p.color};width:10px;height:10px"></span>
             <span class="grow"><span class="nm">${esc(p.name)}</span><span class="meta small"><span>${esc(p.city)}</span></span></span>
             <span class="pill">${countOf(p.id)}</span>
@@ -2431,8 +2430,8 @@ views.mais = () => {
     ${group("Dados pessoais", "", `
       <button class="row" data-a="me">${avat(u.name, (mePerson || {}).photo)}<span class="grow">${esc(u.name)}<small>${userLabel(u)} · ${esc(project(myPid()).name)}</small></span>${chev()}</button>
       ${!CLOUD ? `<button class="row" data-a="reset"><span class="grow">Restaurar dados de exemplo<small>Apaga o que foi registrado neste navegador</small></span>${chev()}</button>` : ""}
-      ${!isStaff() ? `<button class="row" data-a="excluirConta" style="color:var(--abs)"><span class="grow">Excluir minha conta<small>Apaga seu perfil e todos os seus dados do projeto</small></span>${chev()}</button>` : ""}`, "padding:0 16px")}
-    ${isMestre() && db.projects.length <= 1 ? group("Projeto", "", `<button class="row" data-a="zerar"><span class="grow">Começar do zero<small>Apaga os dados de exemplo e deixa só o seu projeto e você</small></span>${chev()}</button>`, "padding:0 16px") : ""}
+      ${!isStaff() ? `<button class="row" data-a="excluirConta" style="color:var(--abs)"><span class="grow">Excluir minha conta<small>Apaga seu perfil e todos os seus dados da academia</small></span>${chev()}</button>` : ""}`, "padding:0 16px")}
+    ${isMestre() && db.projects.length <= 1 ? group("Academia", "", `<button class="row" data-a="zerar"><span class="grow">Começar do zero<small>Apaga os dados de exemplo e deixa só a sua academia e você</small></span>${chev()}</button>`, "padding:0 16px") : ""}
     ${finMaisRow()}
     ${group("Sobre", "", `<button class="row" data-a="introReplay"><span class="grow">Vídeo de boas-vindas<small>Assista de novo o vídeo do Dojo Fácil</small></span>${chev()}</button>
       <a class="row" href="politica-de-privacidade.html" target="_blank" rel="noopener" style="text-decoration:none"><span class="grow">Política de Privacidade</span>${chev()}</a>
@@ -2607,7 +2606,7 @@ views.insights = () => {
 
   return `<div class="stack">
     <div class="ins-head">
-      <p>Visão geral do projeto <b style="color:var(--ink)">${esc(project(pid).name)}</b> · atualizado ${relTime(new Date().toISOString())}</p>
+      <p>Visão geral da academia <b style="color:var(--ink)">${esc(project(pid).name)}</b> · atualizado ${relTime(new Date().toISOString())}</p>
       <div class="chips" role="group" aria-label="Período">${[7, 30, 90].map((d) => `<button class="chip ${P === d ? "on" : ""}" data-a="iper" data-v="${d}">${d} dias</button>`).join("")}</div>
     </div>
     ${kpis}
@@ -2628,7 +2627,7 @@ views.insights = () => {
       ${insGroup("Chamadas pendentes", `<span class="pill ${pending.length ? "warn" : "pos"}">${pending.length}</span>`, pendHtml)}
       ${insGroup("Equipe: chamadas e FO", "", `<div class="lbl" style="margin:0 0 4px">Aulas com chamada, por instrutor</div>${byInstr.length ? hbars(byInstr, Math.max(...byInstr.map((r) => r[1]))) : `<p class="muted small">Nenhuma ainda.</p>`}<div class="lbl" style="margin:14px 0 4px">FO registrados, por pessoa</div>${byAuthor.length ? hbars(byAuthor, Math.max(...byAuthor.map((r) => r[1]))) : `<p class="muted small">Nenhum ainda.</p>`}`)}
       ${insGroup("Graduação", "", gradHtml)}
-      ${insGroup("Faixas do projeto", "", `<div class="lbl" style="margin:0 0 4px">Infantil</div>${hbars(beltRows(true), maxB)}<div class="lbl" style="margin:14px 0 4px">Adulto</div>${hbars(beltRows(false), maxB)}`)}
+      ${insGroup("Faixas da academia", "", `<div class="lbl" style="margin:0 0 4px">Infantil</div>${hbars(beltRows(true), maxB)}<div class="lbl" style="margin:14px 0 4px">Adulto</div>${hbars(beltRows(false), maxB)}`)}
       ${insGroup("Campeonatos", "", compHtml)}
       ${insGroup(`Mural · ${P} dias`, "", muralHtml)}
       ${insGroup("Novos alunos", `<span class="pill blue">${novos.length}</span>`, novos.length ? `<div class="list">${novos.slice(0, 6).map((s) => studentRow(s, `<span class="muted small">${br(s.joined)}</span>`)).join("")}</div>` : empty("Nenhum cadastro novo", `Ninguém se cadastrou nos últimos ${P} dias.`))}
@@ -2640,19 +2639,19 @@ views.insights = () => {
 /* ================= FUNÇÕES DA EQUIPE (quem faz o quê) ================= */
 const FUNCOES = {
   mestre: {
-    resumo: "Responsável técnico e pedagógico pelo projeto",
-    quem: "Faixa preta à frente do projeto. Responde pela turma, pela equipe e pelo projeto diante das famílias e dos apoiadores. Pela graduação, é chamado de Professor até o 6º grau da faixa preta, Mestre na faixa coral (7º e 8º grau) e Grande Mestre na faixa vermelha (9º e 10º).",
+    resumo: "Responsável técnico e pedagógico pela academia",
+    quem: "Faixa preta à frente da academia. Responde pela turma, pela equipe e pela academia diante dos alunos e das famílias. Pela graduação, é chamado de Professor até o 6º grau da faixa preta, Mestre na faixa coral (7º e 8º grau) e Grande Mestre na faixa vermelha (9º e 10º).",
     deveres: [
       ["Linha técnica", "Define o currículo de cada turma e o que se ensina em cada faixa."],
       ["Graduação", "Aprova graus e trocas de faixa, com base no painel (presença, saldo de FO e tempo)."],
       ["Regras de graduação", "Ajusta os tempos mínimos, a presença exigida e o saldo de FO."],
-      ["Cadastro de alunos", "Cadastra e mantém a ficha: dados escolares, situação social e responsável."],
+      ["Cadastro de alunos", "Cadastra e mantém a ficha: dados escolares e responsável."],
       ["Equipe técnica", "Recruta, cadastra e orienta instrutores e monitores, e distribui as turmas."],
       ["Disciplina", "Conduz, junto com a família, os casos de FO− repetido ou mais graves."],
-      ["Imagem e mural", "Garante a autorização de uso de imagem e modera os posts do projeto."],
-      ["Prestação de contas", "Acompanha frequência, alunos ativos e situação escolar para parceiros e apoiadores."],
+      ["Imagem e mural", "Garante a autorização de uso de imagem e modera os posts da academia."],
+      ["Gestão da academia", "Acompanha frequência, alunos ativos, mensalidades e o caixa."],
     ],
-    app: ["Tudo que o instrutor faz", "Cadastrar e editar alunos", "Gerenciar a equipe", "Aprovar graduações", "Apagar FO", "Apagar posts do projeto"],
+    app: ["Tudo que o instrutor faz", "Cadastrar e editar alunos", "Gerenciar a equipe", "Aprovar graduações", "Apagar FO", "Apagar posts da academia"],
   },
   instrutor: {
     resumo: "Conduz as aulas e acompanha a evolução da turma",
@@ -2698,7 +2697,7 @@ const PERMS = [
   ["Cadastrar e editar alunos", 1, 0, 0],
   ["Gerenciar a equipe técnica", 1, 0, 0],
   ["Alterar regras de graduação", 1, 0, 0],
-  ["Apagar FO e posts do projeto", 1, 0, 0],
+  ["Apagar FO e posts da academia", 1, 0, 0],
 ];
 
 /* ================= ESTUDOS: história em vídeos rápidos, pontuação, federações e quiz =================
@@ -2718,15 +2717,14 @@ const STORIES = [
     { k: "1925", t: "Academia no Rio de Janeiro", x: "Carlos Gracie abriu academia no Rio com os irmãos. O jiu-jitsu passou a ser ensinado como defesa pessoal para todos." },
     { k: "Hélio Gracie", big: "HG", t: "Técnica vence força", x: "Hélio, o irmão mais novo e franzino, adaptou os golpes para usar alavanca e o tempo certo. Assim, quem é menor também consegue se defender." },
     { k: "Luiz França e Oswaldo Fadda", big: "OF", t: "O jiu-jitsu do povo", x: "Luiz França também aprendeu com Maeda e formou Oswaldo Fadda. Fadda ensinou nos subúrbios do Rio, abriu o tatame para quem tinha pouco dinheiro e ficou famoso pelas chaves de pé." },
-    { k: "1967", t: "A primeira federação", x: "Nasce no Rio a Federação de Jiu-Jitsu da Guanabara, com regras para as competições. É a avó das federações de hoje." },
-    { k: "Projeto social", big: "Oss", t: "Igual ao nosso tatame", x: "Como fez Fadda, os projetos sociais seguem levando o jiu-jitsu para todos: disciplina, respeito e oportunidade." }
+    { k: "1967", t: "A primeira federação", x: "Nasce no Rio a Federação de Jiu-Jitsu da Guanabara, com regras para as competições. É a avó das federações de hoje." }
   ] },
   { id: "mundo", t: "O mundo conhece o jiu-jitsu", sub: "UFC, Mundial e ADCC", big: "1993", bg: "#102033", ac: "#8EC5FF", slides: [
     { k: "1978", t: "Os Gracie nos Estados Unidos", x: "Rorion Gracie se mudou para a Califórnia e começou a dar aulas na garagem de casa." },
     { k: "1993", t: "O primeiro UFC", x: "Royce Gracie, magro e de kimono, venceu lutadores muito maiores no primeiro UFC. O mundo inteiro viu a força das finalizações." },
     { k: "1996", t: "O primeiro Mundial", x: "A Confederação Brasileira de Jiu-Jitsu realizou o primeiro Campeonato Mundial, no Rio de Janeiro." },
     { k: "1998", t: "Nasce o ADCC", x: "Em Abu Dhabi começa o ADCC, o maior torneio de luta agarrada sem kimono do mundo." },
-    { k: "Hoje", big: "BJJ", t: "Um esporte de todos os continentes", x: "O jiu-jitsu brasileiro é treinado no mundo todo, e o Brasil continua sendo a grande referência. Muitos campeões começaram em projetos sociais." }
+    { k: "Hoje", big: "BJJ", t: "Um esporte de todos os continentes", x: "O jiu-jitsu brasileiro é treinado no mundo todo, e o Brasil continua sendo a grande referência." }
   ] },
   { id: "faixas", t: "O caminho das faixas", sub: "Cores, graus e tempo de tatame", deco: "belts", bg: "#2A1B10", ac: "#F2B880", slides: [
     { k: "Adulto", big: "16+", belts: "adulto", t: "Da branca à preta", x: "Branca, azul, roxa, marrom e preta. Antes de trocar de faixa, o aluno ganha até quatro graus, as listras na ponta." },
@@ -3094,15 +3092,15 @@ const modalTop = () => `<div class="grab"></div><div class="sh-x"><button type="
 const AJUDA_FAQ = [
   ["Como faço a chamada?", "Abra a aba <b>Chamada</b>, escolha o dia com as setas e toque na aula. Toque em <b>P</b> para presente ou <b>A</b> para ausente. O botão <b>Restantes presentes</b> marca de uma vez todos que faltam. Tudo é salvo sozinho, a cada toque."],
   ["Como registro um Fato Observado (FO)?", "Na <b>Chamada</b>, toque no botão <b>±</b> ao lado do aluno. Escolha <b>FO+</b> (algo bom) ou <b>FO−</b> (algo a melhorar), a categoria, escreva uma justificativa curta e toque em <b>Registrar</b>."],
-  ["Um aluno pediu para entrar. Como aceito?", "Os pedidos aparecem no <b>Início</b> e na aba <b>Alunos</b>, no bloco <b>Pedidos para entrar</b>. Toque em aceitar ou recusar. Só depois de aceito o aluno vê os dados do projeto."],
-  ["Como cadastro um aluno novo?", "Na aba <b>Alunos</b>, toque em <b>Novo aluno</b> e preencha os dados. Se preferir, o próprio aluno (ou o responsável) cria a conta pelo app em <b>Criar conta</b> e escolhe o seu projeto. Você só aceita o pedido."],
+  ["Um aluno pediu para entrar. Como aceito?", "Os pedidos aparecem no <b>Início</b> e na aba <b>Alunos</b>, no bloco <b>Pedidos para entrar</b>. Toque em aceitar ou recusar. Só depois de aceito o aluno vê os dados da academia."],
+  ["Como cadastro um aluno novo?", "Na aba <b>Alunos</b>, toque em <b>Novo aluno</b> e preencha os dados. Se preferir, o próprio aluno (ou o responsável) cria a conta pelo app em <b>Criar conta</b> e escolhe a sua academia. Você só aceita o pedido."],
   ["O aluno esqueceu a senha ou trocou de celular", "Abra o aluno na aba <b>Alunos</b>, toque no lápis (<b>Editar</b>) e em <b>Liberar novo acesso</b>. Depois peça para ele entrar em <b>Primeiro acesso</b> com o mesmo e-mail e criar uma senha nova. Vale também para alguém da equipe, pela tela <b>Equipe</b>."],
   ["Como monto a grade da semana?", "Na aba <b>Agenda</b>, toque em <b>Nova aula</b> para cada horário. Para repetir a semana passada inteira, use <b>Copiar semana anterior</b>."],
   ["Como gradúo um aluno?", "Vá em <b>Mais › Graduação</b>. O painel mostra quem já cumpriu os critérios (presença, tempo na faixa e saldo de FO). Toque em <b>Graduar</b> ao lado do aluno e confirme."],
   ["Como posto foto ou vídeo do treino no Mural?", "Abra a aba <b>Mural</b> e toque em <b>Como foi o treino hoje?</b>. Escolha a foto ou o vídeo, escreva uma legenda e marque os alunos que estavam no tatame. Os pais e responsáveis veem a postagem pelo app."],
   ["O que cada pessoa da equipe pode fazer?", "Veja em <b>Mais › Funções</b>. Em resumo: o <b>Professor</b> cuida de tudo; o <b>Instrutor</b> faz chamada, FO e monta a grade; o <b>Monitor</b> ajuda nas aulas, se voluntaria na escala e posta no Mural."],
   ["Como instalo o app no celular?", "<b>iPhone:</b> abra o link no Safari, toque em <b>Compartilhar</b> (quadrado com seta) e em <b>Adicionar à Tela de Início</b>. <b>Android:</b> abra no Chrome, toque nos três pontinhos e em <b>Instalar app</b>."],
-  ["Os dados dos alunos estão seguros?", "Sim. Cada pessoa entra com e-mail e senha, e só vê o que é do próprio projeto. Os vídeos do Mural ficam guardados de forma privada e só abrem para quem está logado."],
+  ["Os dados dos alunos estão seguros?", "Sim. Cada pessoa entra com e-mail e senha, e só vê o que é da própria academia. Os vídeos do Mural ficam guardados de forma privada e só abrem para quem está logado."],
 ];
 
 const sheets = {
@@ -3137,7 +3135,6 @@ const sheets = {
       <div class="row2">${fs("beltSel", "Faixa", beltOpts)}${fs("degrees", "Graus", [0, 1, 2, 3, 4].map((n) => opt(n, `${n} ${n === 1 ? "grau" : "graus"}`, v("degrees", 0))).join(""))}</div>
       <div class="row2">${fi("lastGrad", "Última graduação", v("lastGrad", TODAY()), "date", true)}${fi("joined", "Data de entrada", v("joined", TODAY()), "date", true)}</div>
       <div class="row2">${fs("kimono", "Kimono", KIMONO.map((k) => opt(k, k, v("kimono", "A1"))).join(""))}${fs("school", "Status escolar", SCHOOL.map((k) => opt(k, k, v("school", "Matriculado"))).join(""))}</div>
-      ${fs("social", "Situação social", SOCIAL.map((k) => opt(k, k, v("social", "CadÚnico"))).join(""))}
       <div class="row2">${fi("guardian", "Responsável", v("guardian"))}${fi("phone", "Telefone", v("phone"), "tel")}</div>
       <button class="btn" type="submit">${s ? "Salvar alterações" : "Cadastrar aluno"}</button>
       ${s && CLOUD ? `<button class="btn outline" type="button" data-a="resetAccess" data-id="${s.id}">${icon("key")}Liberar novo acesso (esqueceu a senha)</button>` : ""}
@@ -3202,7 +3199,7 @@ const sheets = {
         <li>campeonatos e fotos de medalhas</li>
         <li>suas publicações, comentários e marcações no mural</li>
       </ul>
-      <p class="muted small" style="margin:0 0 18px;line-height:1.5">Não dá para desfazer. Para voltar a treinar no projeto, será preciso criar um perfil novo.</p>
+      <p class="muted small" style="margin:0 0 18px;line-height:1.5">Não dá para desfazer. Para voltar a treinar na academia, será preciso criar um perfil novo.</p>
       ${fi("confirma", "Para confirmar, digite EXCLUIR", "", "text", true, 'autocapitalize="characters"')}
       <button class="btn" type="submit" style="background:var(--abs-fill);color:#fff">Excluir minha conta</button>
       <button class="btn outline" type="button" data-a="closeSheet">Cancelar</button>
@@ -3215,7 +3212,7 @@ const sheets = {
     const tipos = [["duvida", "Dúvida"], ["sugestao", "Sugestão"], ["problema", "Algo deu errado"]];
     return `<form id="sheetForm" data-kind="ajuda">
       ${sheetHead("Central de ajuda")}
-      <p class="muted" style="margin:-8px 0 18px;line-height:1.5">Respostas rápidas para o dia a dia do projeto. Não achou? Mande sua dúvida ou sugestão logo abaixo.</p>
+      <p class="muted" style="margin:-8px 0 18px;line-height:1.5">Respostas rápidas para o dia a dia da academia. Não achou? Mande sua dúvida ou sugestão logo abaixo.</p>
       <h3 class="help-h">Dúvidas frequentes</h3>
       <div class="faq">${AJUDA_FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
       <h3 class="help-h">Fale com a gente</h3>
@@ -3240,8 +3237,8 @@ const sheets = {
     const me = staffById(state.user.staffId) || {};
     return `<form id="sheetForm" data-kind="zerar">
       ${sheetHead("Começar do zero")}
-      <p class="muted" style="margin:-8px 0 18px;line-height:1.5">Apaga <b style="color:var(--ink)">todos</b> os dados de exemplo: alunos, equipe, aulas, chamadas, FO, campeonatos, mural e os outros projetos da rede. Fica só o seu projeto e você, como Professor responsável. ${CLOUD ? "Vale para todos os aparelhos." : ""}</p>
-      ${fi("pname", "Nome do projeto", pr.id === "p1" && pr.name === "Guardiões do Tatame" ? "" : pr.name || "", "text", true, 'placeholder="Ex.: Projeto Social Guerreiros do Tatame"')}
+      <p class="muted" style="margin:-8px 0 18px;line-height:1.5">Apaga <b style="color:var(--ink)">todos</b> os dados de exemplo: alunos, equipe, aulas, chamadas, FO, campeonatos, mural e as outras academias da rede. Fica só a sua academia e você, como Professor responsável. ${CLOUD ? "Vale para todos os aparelhos." : ""}</p>
+      ${fi("pname", "Nome da academia", pr.id === "p1" && pr.name === "Guardiões do Tatame" ? "" : pr.name || "", "text", true, 'placeholder="Ex.: Academia Guerreiros do Tatame"')}
       ${fi("pcity", "Cidade · UF", pr.city === "Macapá · AP" ? "" : pr.city || "", "text", false, 'placeholder="Ex.: Macapá · AP"')}
       ${fi("mname", "Seu nome completo (Professor responsável)", me.email === "mestre@dojo.org" ? "" : me.name || "", "text", true)}
       <div class="row2">${fs("mbelt", "Sua faixa", ADULT.map(([k, l]) => opt(k, l, me.belt || "preta")).join(""))}${fs("mdeg", "Graus", [0, 1, 2, 3, 4, 5, 6].map((n) => opt(n, `${n}`, me.degrees || 0)).join(""))}</div>
@@ -3271,7 +3268,7 @@ const sheets = {
       <div class="counter" id="capCount">${sh.caption.length}/180</div>
       ${todays.length ? `<p class="muted small" style="margin:8px 0 0">Aula de hoje: ${esc(todays[0].technique)}</p>` : ""}
       <label class="lbl" style="margin-top:18px">Marcar quem estava no tatame <span class="muted small">(${sh.tags.length})</span></label>
-      <div class="chips" style="flex-wrap:wrap">${roster.map((s) => `<button type="button" class="chip ${sh.tags.includes(s.id) ? "on" : ""}" data-a="tagStudent" data-id="${s.id}" aria-pressed="${sh.tags.includes(s.id)}">${esc(display(s))}</button>`).join("") || `<span class="muted small">Nenhum aluno cadastrado no projeto.</span>`}</div>
+      <div class="chips" style="flex-wrap:wrap">${roster.map((s) => `<button type="button" class="chip ${sh.tags.includes(s.id) ? "on" : ""}" data-a="tagStudent" data-id="${s.id}" aria-pressed="${sh.tags.includes(s.id)}">${esc(display(s))}</button>`).join("") || `<span class="muted small">Nenhum aluno cadastrado na academia.</span>`}</div>
       <div class="row2" style="margin-top:16px"><button type="button" class="btn sm outline" style="width:100%" data-a="tagAll">Marcar todos</button><button type="button" class="btn sm outline" style="width:100%" data-a="tagNone">Limpar</button></div>
       <button class="btn" type="submit" id="postSubmit" style="margin-top:18px" ${sh.uploading ? "disabled" : ""}>${sh.uploading ? "Enviando vídeo…" : "Publicar no mural"}</button>
     </form>`;
@@ -3343,7 +3340,7 @@ const sheets = {
     <div class="panel" style="padding:0 16px">
       <button class="row" data-a="goAuth" data-to="login">${icon("email")}<span class="grow">Entrar com e-mail</span>${chev()}</button>
       <button class="row" data-toast="Digite o código enviado pelo seu professor.">${icon("key")}<span class="grow">Entrar com código<small>Enviado pelo seu professor</small></span>${chev()}</button>
-      <button class="row" data-a="goAuth" data-to="tipo">${icon("person")}<span class="grow">Criar conta<small>Aluno novo ou Professor cadastrando o projeto</small></span>${chev()}</button>
+      <button class="row" data-a="goAuth" data-to="tipo">${icon("person")}<span class="grow">Criar conta<small>Aluno novo ou Professor cadastrando a academia</small></span>${chev()}</button>
       ${darkSwitch()}
     </div>
   </div>`,
@@ -3436,14 +3433,12 @@ function openIntro(sid, replay) {
   v.play().then(() => { play.hidden = true; }).catch(() => {}); // alguns aparelhos deixam tocar direto
 }
 
-/* ================= FINANCEIRO (academia e projeto social com mensalidade) =================
+/* ================= FINANCEIRO DA ACADEMIA =================
    Fica numa tabela própria no servidor (app_finance), que só o Professor responsável lê e grava
    (funções fin_get / fin_save, em supabase/07_financeiro.sql). Instrutor e monitor não veem.
    O aluno vê só as próprias mensalidades (fin_mine). Valores sempre em centavos. */
 var fin = { key: "", data: null, version: 0, loaded: false, busy: false, err: "", mine: null, chain: Promise.resolve() };
 const FIN_KINDS = [
-  ["social", "Projeto social gratuito", "Aulas sem custo para os alunos. Sem financeiro."],
-  ["social_pago", "Projeto social com mensalidade", "Valor acessível. Liga mensalidades, planos e caixa."],
   ["academia", "Academia", "Mensalidades, planos, caixa e controle de quem está em atraso."]
 ];
 const FIN_KIND_LABEL = Object.fromEntries(FIN_KINDS.map(([k, l]) => [k, l]));
@@ -3451,8 +3446,8 @@ const FIN_CYCLES = [[1, "Mensal"], [3, "Trimestral"], [6, "Semestral"], [12, "An
 const FIN_CYCLE_LABEL = Object.fromEntries(FIN_CYCLES);
 const FIN_METHODS = ["Pix", "Dinheiro", "Cartão", "Transferência"];
 const FIN_OUT = ["Aluguel", "Contas (água, luz, internet)", "Salários e repasses", "Kimonos e material", "Eventos e campeonatos", "Manutenção", "Impostos e taxas", "Outros"];
-const FIN_IN = ["Venda de kimono ou material", "Matrícula", "Evento ou seminário", "Doação ou patrocínio", "Outros"];
-const finDefault = () => ({ kind: "social", plans: [], subs: {}, charges: [], cash: [], pix: "", payee: "", dueDay: 10 });
+const FIN_IN = ["Venda de kimono ou material", "Matrícula", "Evento ou seminário", "Patrocínio", "Outros"];
+const finDefault = () => ({ kind: "academia", plans: [], subs: {}, charges: [], cash: [], pix: "", payee: "", dueDay: 10 });
 const brl = (c) => ((Number(c) || 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const toCents = (v) => { const s = String(v ?? "").trim().replace(/[^\d,.]/g, ""); if (!s) return NaN; const n = s.includes(",") ? Number(s.replace(/\./g, "").replace(",", ".")) : Number(s); return Number.isFinite(n) ? Math.round(n * 100) : NaN; };
 const centsIn = (c) => (c || c === 0 ? (c / 100).toFixed(2).replace(".", ",") : "");
@@ -3465,7 +3460,7 @@ const dueFor = (ym, day) => { const [y, m] = ym.split("-").map(Number); const la
 const chStatus = (c) => (c.paidAt ? "pago" : c.due < TODAY() ? "atrasado" : "aberto");
 const CH_PILL = { pago: ["pos", "Pago"], atrasado: ["neg", "Em atraso"], aberto: ["blue", "Em aberto"] };
 const sumC = (list) => list.reduce((n, c) => n + (Number(c.amount) || 0), 0);
-const finPaid = () => !!(fin && fin.data && fin.data.kind && fin.data.kind !== "social");
+const finPaid = () => !!(fin && fin.data); // todo cadastro é academia
 const finStudent = (sid) => student(sid) || { id: sid, first: "Aluno", last: "removido", nick: "", phone: "", guardian: "" };
 const finTa = (name, label, value = "", ph = "") => `<div class="f field" style="margin-bottom:16px"><label class="lbl" for="f_${name}">${label}</label><div class="notebox"><textarea id="f_${name}" name="${name}" rows="2" maxlength="120" placeholder="${esc(ph)}">${esc(value)}</textarea></div></div>`;
 
@@ -3480,9 +3475,9 @@ function finEnsure() {
   setTimeout(() => { fin.busy = false; finLoad(); }, 0);
 }
 function finMineFrom(f, sid) {
-  if (!f || (f.kind || "social") === "social") return { kind: "social" };
+  if (!f) return { kind: "social" }; // "social" aqui = sem financeiro configurado
   const sub = (f.subs || {})[sid] || null, plan = sub && (f.plans || []).find((p) => p.id === sub.plan);
-  return { kind: f.kind, pix: f.pix || "", payee: f.payee || "", free: !!(sub && sub.free), plan: plan ? { name: plan.name, months: plan.months } : null,
+  return { kind: "academia", pix: f.pix || "", payee: f.payee || "", free: !!(sub && sub.free), plan: plan ? { name: plan.name, months: plan.months } : null,
     charges: (f.charges || []).filter((c) => c.sid === sid).sort((a, b) => b.due.localeCompare(a.due)).slice(0, 12) };
 }
 async function finLoad() {
@@ -3490,7 +3485,7 @@ async function finLoad() {
   const k = finKey();
   if (!CLOUD) {
     db.fin = db.fin || {};
-    if (isMestre()) fin.data = db.fin[myPid()] = Object.assign(finDefault(), db.fin[myPid()] || {});
+    if (isMestre()) fin.data = db.fin[myPid()] = Object.assign(finDefault(), db.fin[myPid()] || {}, { kind: "academia" });
     else fin.mine = finMineFrom(db.fin[myPid()], state.user.studentId);
     fin.loaded = true; safeRender(); return;
   }
@@ -3499,7 +3494,7 @@ async function finLoad() {
     if (isMestre()) {
       const r = await rpc("fin_get");
       if (fin.key !== k) return;
-      fin.data = Object.assign(finDefault(), (r && r.data) || {}); fin.version = (r && r.version) || 0;
+      fin.data = Object.assign(finDefault(), (r && r.data) || {}, { kind: "academia" }); fin.version = (r && r.version) || 0;
     } else {
       const r = await rpc("fin_mine");
       if (fin.key !== k) return;
@@ -3562,14 +3557,10 @@ const finMonthNav = (ym) => `<div class="daynav fin-nav"><button class="sq-btn" 
 
 views.financeiro = () => {
   finEnsure();
-  if (!isMestre()) return `<div class="panel">${empty("Só o Professor responsável", "O financeiro do projeto fica só com o Professor responsável.")}</div>`;
+  if (!isMestre()) return `<div class="panel">${empty("Só o Professor responsável", "O financeiro da academia fica só com o Professor responsável.")}</div>`;
   if (!fin.loaded) return `<div class="panel">${empty("Abrindo o financeiro…", "Um instante.")}</div>`;
   if (fin.err === "setup") return `<div class="panel">${empty("O financeiro está sendo ativado", "Em breve você poderá controlar mensalidades, planos e caixa por aqui. Tente de novo mais tarde.", `<button class="btn sm" data-a="finRetry">${icon("restore")}Tentar de novo</button>`)}</div>`;
   if (fin.err === "net" && !fin.data) return `<div class="panel">${empty("Sem conexão", "O financeiro precisa de internet para abrir.", `<button class="btn sm" data-a="finRetry">${icon("restore")}Tentar de novo</button>`)}</div>`;
-  if (!finPaid()) return `<div class="stack">
-    <div class="hello"><span class="eyebrow">${icon("money", "i", "width:18px;height:18px")}Financeiro</span><h2>Seu projeto é gratuito</h2><p>Se você cobra mensalidade, mude o tipo do projeto. Os alunos não veem nada disso até você gerar as mensalidades.</p></div>
-    ${finKindPicker()}
-  </div>`;
   const sec = state.finSec || "resumo";
   const tabs = [["resumo", "Resumo"], ["mensalidades", "Mensalidades"], ["planos", "Planos"], ["caixa", "Caixa"], ["ajustes", "Ajustes"]];
   const body = { resumo: finResumo, mensalidades: finMensalidades, planos: finPlanos, caixa: finCaixa, ajustes: finAjustes }[sec] || finResumo;
@@ -3581,7 +3572,7 @@ views.financeiro = () => {
 
 function finKindPicker() {
   const cur = (fin.data && fin.data.kind) || "social";
-  return `<div class="fin-kinds" role="radiogroup" aria-label="Tipo do projeto">${FIN_KINDS.map(([k, l, d]) => `<button class="fin-kind ${k === cur ? "on" : ""}" role="radio" aria-checked="${k === cur}" data-a="finKind" data-v="${k}"><span class="fin-radio"></span><span class="grow"><b>${l}</b><small>${d}</small></span></button>`).join("")}</div>`;
+  return `<div class="fin-kinds" role="radiogroup" aria-label="Tipo">${FIN_KINDS.map(([k, l, d]) => `<button class="fin-kind ${k === cur ? "on" : ""}" role="radio" aria-checked="${k === cur}" data-a="finKind" data-v="${k}"><span class="fin-radio"></span><span class="grow"><b>${l}</b><small>${d}</small></span></button>`).join("")}</div>`;
 }
 
 function finResumo() {
@@ -3661,7 +3652,7 @@ function finPlanos() {
       const sub = f.subs[s.id], p = sub && f.plans.find((x) => x.id === sub.plan);
       const info = !sub ? `<span class="pill neg">Sem plano</span>` : sub.free ? `<span class="pill blue">Bolsista</span>` : `<b>${brl(sub.price != null ? sub.price : p ? p.price : 0)}</b>`;
       return `<button class="row" data-a="finAluno" data-id="${s.id}">${avat(fullName(s), s.photo)}<span class="grow">${esc(fullName(s))}<small>${!sub ? "Toque para escolher o plano" : sub.free ? "Sem mensalidade" : `${esc(p ? p.name : "Plano removido")} · vence dia ${sub.due || f.dueDay}`}</small></span>${info}${chev()}</button>`;
-    }).join("")}</div>` : empty("Nenhum aluno ativo", "Quando os alunos entrarem no projeto, eles aparecem aqui."), "padding:0 16px")}`;
+    }).join("")}</div>` : empty("Nenhum aluno ativo", "Quando os alunos entrarem na academia, eles aparecem aqui."), "padding:0 16px")}`;
 }
 
 function finCaixa() {
@@ -3681,7 +3672,6 @@ function finCaixa() {
 function finAjustes() {
   const f = fin.data;
   return `
-    ${group("Tipo do projeto", "", finKindPicker(), "padding:12px")}
     ${group("Recebimento", `<button class="btn sm" data-a="finCfg">${icon("edit")}Editar</button>`, `
       <div class="row static"><span class="grow">Chave Pix<small>${f.pix ? esc(f.pix) : "Não informada"}</small></span></div>
       <div class="row static"><span class="grow">Nome que aparece nas cobranças<small>${esc(f.payee || project(myPid()).name)}</small></span></div>
@@ -3714,8 +3704,8 @@ function finAlunoCard() {
 function finMaisRow() {
   if (!isMestre()) return "";
   finEnsure();
-  const k = (fin.data && fin.data.kind) || "social";
-  return group("Projeto e financeiro", "", `<button class="row" data-a="nav" data-view="financeiro"><span class="grow">${esc(FIN_KIND_LABEL[k])}<small>${k === "social" ? "Toque para ativar mensalidades, planos e caixa" : "Mensalidades, planos, caixa e ajustes"}</small></span>${chev()}</button>${payMaisRow()}`, "padding:0 16px");
+  const k = "academia";
+  return group("Academia e financeiro", "", `<button class="row" data-a="nav" data-view="financeiro"><span class="grow">${esc(FIN_KIND_LABEL[k])}<small>${k === "social" ? "Toque para ativar mensalidades, planos e caixa" : "Mensalidades, planos, caixa e ajustes"}</small></span>${chev()}</button>${payMaisRow()}`, "padding:0 16px");
 }
 
 /* ---------- janelas (sheets) ---------- */
@@ -3858,7 +3848,7 @@ function finClick(a, id, v, el) {
     case "finKind": {
       if (f.kind === v) break;
       f.kind = v;
-      finCommit(v === "social" ? "Projeto marcado como gratuito. O financeiro fica guardado, mas escondido." : `Tipo salvo: ${FIN_KIND_LABEL[v]}. O Financeiro está no menu.`);
+      finCommit(`Tipo salvo: ${FIN_KIND_LABEL[v]}. O Financeiro está no menu.`);
       break;
     }
     case "finGen": {
@@ -3893,10 +3883,9 @@ function finClick(a, id, v, el) {
 }
 
 /* escolha do tipo no cadastro do Professor */
-const mKindPicker = () => `<h2>Tipo</h2><div class="fin-kinds" role="radiogroup" aria-label="Tipo do projeto" style="margin-bottom:22px">${FIN_KINDS.map(([k, l, d]) => `<button type="button" class="fin-kind ${k === (state.mKind || "social") ? "on" : ""}" role="radio" aria-checked="${k === (state.mKind || "social")}" data-a="mKind" data-v="${k}"><span class="fin-radio"></span><span class="grow"><b>${l}</b><small>${d}</small></span></button>`).join("")}</div>`;
+const mKindPicker = () => ""; // só academia: não há tipo para escolher
 async function finInitKind() {
-  const k = state.mKind || "social";
-  if (k === "social") return;
+  const k = "academia";
   if (!CLOUD) { db.fin = db.fin || {}; db.fin[myPid()] = Object.assign(finDefault(), { kind: k }); persist(); return; }
   try { await rpc("fin_save", { p_version: 0, p_data: Object.assign(finDefault(), { kind: k }) }); } catch (e) { /* servidor sem o 07_financeiro.sql: o Professor ativa depois em Mais */ }
 }
@@ -3961,8 +3950,8 @@ function ccPreviewNum(d, b) {
   return b === "amex" ? `${full.slice(0, 4)} ${full.slice(4, 10)} ${full.slice(10)}` : full.match(/.{1,4}/g).join(" ");
 }
 
-/* PLANO OBRIGATÓRIO: o Professor de projeto pago (academia ou projeto social com mensalidade)
-   só usa o app depois de escolher um plano. Projeto social gratuito e Admin global não passam por isso.
+/* PLANO OBRIGATÓRIO: o Professor da academia só usa o app depois de escolher um plano.
+   O Admin global não passa por isso.
    Se o financeiro não carregar (sem internet ou servidor), o app NÃO trava. */
 const dfCurrent = () => (fin && fin.data && fin.data.df) || null;
 function dfGate() {
@@ -3980,12 +3969,12 @@ function dfGate() {
 }
 
 views.assinatura = () => {
-  if (!isMestre()) return `<div class="panel">${empty("Só o Professor responsável", "O plano do Dojo Fácil é escolhido pelo Professor responsável do projeto.")}</div>`;
+  if (!isMestre()) return `<div class="panel">${empty("Só o Professor responsável", "O plano do Dojo Fácil é escolhido pelo Professor responsável da academia.")}</div>`;
   finEnsure();
   const n = dfCount(), rec = dfRecommended(n);
   if (!state.payPlan || !dfFits(DF_PLANOS.find((p) => p.id === state.payPlan) || rec, n)) state.payPlan = rec.id;
   const sel = DF_PLANOS.find((p) => p.id === state.payPlan) || rec;
-  const free = fin.loaded && !finPaid();
+  const free = false; // toda academia escolhe um plano
   if (state.payStep === "pagar" && !free) return DF_PAY.ativo ? payAsaas(sel, n) : payCheckout(sel, n);
   billLoad();
   const b = DF_PAY.ativo && bill.data;
@@ -3999,7 +3988,6 @@ views.assinatura = () => {
       <p>O plano acompanha o tamanho da sua turma: quanto mais alunos, maior o plano. Indicamos a ${rec.nome}.</p>
     </div>
     ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(BILL_LABEL[b.status] || b.status)}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · próximo vencimento ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<a class="btn sm" href="${esc(b.invoice_url)}" target="_blank" rel="noopener">Pagar</a>` : ""}</div>${b.status !== "cancelado" ? `<button class="link small" data-a="payCancel">Cancelar assinatura</button>` : ""}</div>` : ""}
-    ${free ? `<div class="fin-alert">${icon("ok", "i")}<span class="grow"><b>Projeto social gratuito não paga</b>Seu projeto está marcado como gratuito, então o Dojo Fácil é de graça para você. Os planos abaixo valem para academias e projetos com mensalidade.</span></div>` : ""}
     <div class="df-plans" role="radiogroup" aria-label="Planos do Dojo Fácil">
       ${DF_PLANOS.map((p) => {
         const ok = dfFits(p, n), on = p.id === sel.id;
@@ -4022,7 +4010,7 @@ views.assinatura = () => {
       <li>${icon("check", "")}Mural com fotos e vídeos do treino</li>
       <li>${icon("check", "")}Equipe ilimitada: professores, instrutores e monitores</li>
     </ul></div>
-    <button class="btn" data-a="payGo" ${free ? "disabled" : ""}>${free ? "Grátis para projeto social" : `Continuar com ${sel.nome} · ${brl(sel.preco)}/mês`}</button>
+    <button class="btn" data-a="payGo" ${free ? "disabled" : ""}>${free ? "" : `Continuar com ${sel.nome} · ${brl(sel.preco)}/mês`}</button>
     ${locked ? `<button class="df-lock-out" data-a="logout">Sair da conta</button>` : ""}
   </div>`;
 };
@@ -4185,8 +4173,8 @@ function payClick(a, id, v) {
 }
 function payMaisRow() {
   if (!isMestre()) return "";
-  const n = dfCount(), rec = dfRecommended(n), free = fin && fin.loaded && !finPaid();
-  return `<button class="row" data-a="payOpen"><span class="grow">Plano do Dojo Fácil<small>${free ? "Grátis para projeto social" : `${rec.nome} indicada · ${n} ${n === 1 ? "aluno" : "alunos"} · ${brl(rec.preco)}/mês`}</small></span>${chev()}</button>`;
+  const n = dfCount(), rec = dfRecommended(n), free = false;
+  return `<button class="row" data-a="payOpen"><span class="grow">Plano do Dojo Fácil<small>${free ? "" : `${rec.nome} indicada · ${n} ${n === 1 ? "aluno" : "alunos"} · ${brl(rec.preco)}/mês`}</small></span>${chev()}</button>`;
 }
 
 /* ================= LEADS (contatos que chegam pelo formulário da página de vendas) =================
@@ -4432,7 +4420,7 @@ document.addEventListener("click", (e) => {
     const sOther = ["fo", "openStudent", "editStudent", "archiveStudent", "grad", "aceitar", "recusar"].includes(a) && student(id) && student(id).pid !== myPid();
     const tOther = a === "editStaff" && staffById(id) && staffById(id).pid !== myPid();
     const cOther = ["openClass", "delClass", "call"].includes(a) && db.classes.some((c) => c.id === id && c.pid !== myPid());
-    if (sOther || tOther || cOther) { toast("Isso pertence a outro projeto."); return; }
+    if (sOther || tOther || cOther) { toast("Isso pertence a outra academia."); return; }
   }
   if (state.user && isStaff() && !canTeach() && ["call", "fo", "newClass", "newClassOn", "copyWeek", "goWeek", "grad", "mark", "allPresent"].includes(a)) { toast(TEACH_ONLY); return; }
 
@@ -4594,13 +4582,13 @@ document.addEventListener("click", (e) => {
       const s = student(id);
       if (!s || !isMestre() || s.pid !== myPid() || s.req !== "pendente") break;
       Object.assign(s, { active: true, joined: TODAY() }); delete s.req; delete s.reqAt;
-      persist(); render(); toast(`${display(s)} agora faz parte do projeto. Oss!`);
+      persist(); render(); toast(`${display(s)} agora faz parte da academia. Oss!`);
       break;
     }
     case "recusar": {
       const s = student(id);
       if (!s || !isMestre() || s.pid !== myPid() || s.req !== "pendente") break;
-      if (!confirm(`Recusar o pedido de ${display(s)} para entrar no projeto?`)) break;
+      if (!confirm(`Recusar o pedido de ${display(s)} para entrar na academia?`)) break;
       Object.assign(s, { req: "recusado", active: false });
       persist(); render(); toast("Pedido recusado.");
       break;
@@ -4671,7 +4659,7 @@ document.addEventListener("submit", (e) => {
       return;
     }
     if (sha256(state.email.trim().toLowerCase()) === ADMIN_HASH) {
-      if (CLOUD && !sync.version) return toast("Carregando os dados do projeto… tente de novo em instantes.");
+      if (CLOUD && !sync.version) return toast("Carregando os dados da academia… tente de novo em instantes.");
       const first = !db.admin;
       if (first) {
         if (state.password.length < 8) return toast("Admin global: crie uma senha com pelo menos 8 caracteres.");
@@ -4684,7 +4672,7 @@ document.addEventListener("submit", (e) => {
       toast(first ? "Senha do Admin global criada. Guarde bem: ela será pedida sempre." : "Bem-vindo, Admin global.");
       return;
     }
-    if (!login(state.email)) toast(CLOUD ? (sync.online === null && !sync.version ? "Carregando os dados do projeto… tente de novo em instantes." : "Conta não encontrada. Confira o e-mail ou crie seu perfil.") : "Conta não encontrada. Use um acesso de demonstração ou crie seu perfil.");
+    if (!login(state.email)) toast(CLOUD ? (sync.online === null && !sync.version ? "Carregando os dados da academia… tente de novo em instantes." : "Conta não encontrada. Confira o e-mail ou crie seu perfil.") : "Conta não encontrada. Use um acesso de demonstração ou crie seu perfil.");
     return;
   }
   if (id === "primeiroForm") {
@@ -4720,7 +4708,7 @@ document.addEventListener("submit", (e) => {
   /* Aluno escolheu o projeto: o pedido fica pendente até o Mestre daquele projeto aceitar */
   if (id === "projetoForm") {
     if (CLOUD) {
-      if (!state.reqPid || !mestreOf(state.reqPid)) return toast("Toque no projeto em que você treina.");
+      if (!state.reqPid || !mestreOf(state.reqPid)) return toast("Toque na academia em que você treina.");
       (async () => {
         if (!(await ensureSession(state.email, state.password))) return;
         try {
@@ -4730,7 +4718,7 @@ document.addEventListener("submit", (e) => {
       })();
       return;
     }
-    if (!state.reqPid || !mestreOf(state.reqPid)) return toast("Toque no projeto em que você treina.");
+    if (!state.reqPid || !mestreOf(state.reqPid)) return toast("Toque na academia em que você treina.");
     if (emailTaken(state.email)) return toast("Este e-mail já tem conta. Volte e entre.");
     const s = { id: "s" + uid(), pid: state.reqPid, first: state.firstName.trim(), last: state.lastName.trim(), nick: state.nickname.trim(), birth: brToIso(state.birthDate), kid: state.isKid, belt: state.belt, degrees: state.degrees, lastGrad: brToIso(state.lastGrad), joined: TODAY(), kimono: "", school: "", social: "", guardian: state.guardian, phone: state.phone, email: state.email.trim(), active: false, req: "pendente", reqAt: new Date().toISOString() };
     db.students.push(s);
@@ -4739,7 +4727,7 @@ document.addEventListener("submit", (e) => {
   /* Mestre cadastra o projeto dele e entra como Mestre */
   if (id === "mestreForm") {
     const name = state.mProj.trim().replace(/\s+/g, " "), email = state.mEmail.trim().toLowerCase();
-    if (name.length < 3) return toast("Digite o nome do projeto.");
+    if (name.length < 3) return toast("Digite o nome da academia.");
     if (CLOUD) {
       if (state.mName.trim().split(/\s+/).length < 2) return toast("Digite seu nome e sobrenome.");
       if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Digite um e-mail válido.");
@@ -4750,13 +4738,13 @@ document.addEventListener("submit", (e) => {
         try {
           await rpc("create_project", { p_name: name, p_city: state.mCity.trim(), p_color: PROJ_COLORS.find((c) => !used.has(c)) || PROJ_COLORS[0],
             p_person: { name: state.mName.trim().replace(/\s+/g, " "), belt: state.mBelt || "preta", degrees: Number(state.mDeg) || 0, phone: state.phone || "" } });
-        } catch (e) { return toast(e.message || "Não foi possível cadastrar o projeto."); }
+        } catch (e) { return toast(e.message || "Não foi possível cadastrar a academia."); }
         await finInitKind();
         if (await afterAuth()) toast(`“${name}” cadastrado! Os alunos já podem pedir para entrar.`);
       })();
       return;
     }
-    if (db.projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) return toast("Já existe um projeto com esse nome. Se ele é seu, entre com o e-mail do Professor.");
+    if (db.projects.some((p) => p.name.trim().toLowerCase() === name.toLowerCase())) return toast("Já existe uma academia com esse nome. Se ela é sua, entre com o e-mail do Professor.");
     if (state.mName.trim().split(/\s+/).length < 2) return toast("Digite seu nome e sobrenome.");
     if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Digite um e-mail válido.");
     if (emailTaken(email)) return toast("Este e-mail já tem conta. Volte e entre.");
@@ -4807,7 +4795,7 @@ document.addEventListener("submit", (e) => {
 
   if (kind === "student") {
     const [pref, belt] = fd.beltSel.split(":");
-    const data = { first: fd.first.trim(), last: fd.last.trim(), nick: fd.nick.trim(), birth: fd.birth, kid: pref === "k", belt, degrees: Number(fd.degrees), lastGrad: fd.lastGrad, joined: fd.joined, kimono: fd.kimono, school: fd.school, social: fd.social, guardian: fd.guardian.trim(), phone: fd.phone.trim() };
+    const data = { first: fd.first.trim(), last: fd.last.trim(), nick: fd.nick.trim(), birth: fd.birth, kid: pref === "k", belt, degrees: Number(fd.degrees), lastGrad: fd.lastGrad, joined: fd.joined, kimono: fd.kimono, school: fd.school, social: "", guardian: fd.guardian.trim(), phone: fd.phone.trim() };
     if (state.sheet.id) { Object.assign(student(state.sheet.id), data); toast("Ficha atualizada."); }
     else { db.students.push({ id: "s" + uid(), email: "", active: true, pid: myPid(), ...data }); toast(`${data.nick || data.first} cadastrado.`); }
     persist(); closeSheet();
@@ -4863,7 +4851,7 @@ document.addEventListener("submit", (e) => {
     const u = state.user, pr = project(myPid()) || {};
     const app = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "app instalado" : "navegador";
     const subject = `Dojo Fácil · ${tipo} · ${u.name}${pr.name ? " (" + pr.name + ")" : ""}`;
-    const body = `${msg}\n\n---\n${u.name} · ${userLabel(u)}${pr.name ? "\nProjeto: " + pr.name : ""}\nEnviado pelo ${app}`;
+    const body = `${msg}\n\n---\n${u.name} · ${userLabel(u)}${pr.name ? "\nAcademia: " + pr.name : ""}\nEnviado pelo ${app}`;
     window.location.href = `mailto:isac81180036@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     closeSheet();
     toast("Abrindo seu e-mail… é só tocar em Enviar.");
@@ -4875,7 +4863,7 @@ document.addEventListener("submit", (e) => {
     if (fd.confirma.trim().toUpperCase() !== "APAGAR") return toast('Digite APAGAR para confirmar.');
     const email = fd.memail.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Digite um e-mail válido para o Professor.");
-    if (!fd.pname.trim() || !fd.mname.trim()) return toast("Preencha o nome do projeto e o seu nome.");
+    if (!fd.pname.trim() || !fd.mname.trim()) return toast("Preencha o nome da academia e o seu nome.");
     const old = project(myPid()) || {};
     const me = staffById(state.user.staffId) || {};
     const pid = old.id || "p1", tid = me.id || "t" + uid();
