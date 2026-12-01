@@ -3907,7 +3907,24 @@ const DF_PLANOS = [
   { id: "marrom", nome: "Faixa Marrom", ate: 250, preco: 11990, cor: "#7C2D12" },
   { id: "preta", nome: "Faixa Preta", ate: null, preco: 17990, cor: "#0A0A0A" }
 ];
-const DF_PAY = { ativo: false };
+/* Pagamento pelo Asaas (Edge Function asaas-assinar). Enquanto o isac não liga em produção,
+   só abre com ?pagamento=teste no endereço (modo sandbox: nada é cobrado de verdade). */
+const DF_PAY = { ativo: CLOUD && /[?&]pagamento=teste\b/.test(location.search) };
+var bill = { loaded: false, busy: false, data: null };
+async function billLoad(force) {
+  if (!DF_PAY.ativo || (bill.loaded && !force) || bill.busy) return;
+  bill.busy = true;
+  try { bill.data = await rpc("billing_mine"); } catch (e) { bill.data = null; }
+  bill.busy = false; bill.loaded = true; render();
+}
+async function billCall(body) {
+  const tok = await accessToken();
+  const r = await fetch(`${BASE}/functions/v1/asaas-assinar`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Não deu para falar com o pagamento. Tente de novo.");
+  return j;
+}
+const BILL_LABEL = { pendente: "Aguardando cadastro do cartão", teste: "Teste grátis (cartão cadastrado)", ativo: "Assinatura ativa", atrasado: "Pagamento atrasado", cancelado: "Assinatura cancelada" };
 var payCard = { num: "", name: "", exp: "", cvv: "", done: false };
 const payClear = () => { payCard = { num: "", name: "", exp: "", cvv: "", done: false }; };
 const dfCount = () => myStudents().filter((s) => s.active).length;
@@ -3945,7 +3962,9 @@ views.assinatura = () => {
   if (!state.payPlan || !dfFits(DF_PLANOS.find((p) => p.id === state.payPlan) || rec, n)) state.payPlan = rec.id;
   const sel = DF_PLANOS.find((p) => p.id === state.payPlan) || rec;
   const free = fin.loaded && !finPaid();
-  if (state.payStep === "pagar" && !free) return payCheckout(sel, n);
+  if (state.payStep === "pagar" && !free) return DF_PAY.ativo ? payAsaas(sel, n) : payCheckout(sel, n);
+  billLoad();
+  const b = DF_PAY.ativo && bill.data;
   const pct = sel.ate === null ? 100 : Math.min(100, Math.round((n / sel.ate) * 100));
   return `<div class="stack">
     <div class="hello">
@@ -3953,6 +3972,7 @@ views.assinatura = () => {
       <h2>${n} ${n === 1 ? "aluno ativo" : "alunos ativos"}</h2>
       <p>O plano acompanha o tamanho da sua turma: quanto mais alunos, maior o plano. Indicamos a ${rec.nome}.</p>
     </div>
+    ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(BILL_LABEL[b.status] || b.status)}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · próximo vencimento ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<a class="btn sm" href="${esc(b.invoice_url)}" target="_blank" rel="noopener">Pagar</a>` : ""}</div>${b.status !== "cancelado" ? `<button class="link small" data-a="payCancel">Cancelar assinatura</button>` : ""}</div>` : ""}
     ${free ? `<div class="fin-alert">${icon("ok", "i")}<span class="grow"><b>Projeto social gratuito não paga</b>Seu projeto está marcado como gratuito, então o Dojo Fácil é de graça para você. Os planos abaixo valem para academias e projetos com mensalidade.</span></div>` : ""}
     <div class="df-plans" role="radiogroup" aria-label="Planos do Dojo Fácil">
       ${DF_PLANOS.map((p) => {
@@ -3979,6 +3999,45 @@ views.assinatura = () => {
     <button class="btn" data-a="payGo" ${free ? "disabled" : ""}>${free ? "Grátis para projeto social" : `Continuar com ${sel.nome} · ${brl(sel.preco)}/mês`}</button>
   </div>`;
 };
+
+/* pagamento de verdade: o app só pede nome e CPF/CNPJ; cartão, Pix ou boleto são na página do Asaas */
+function payAsaas(sel, n) {
+  const has = !!(bill.data && ["teste", "ativo", "atrasado"].includes(bill.data.status));
+  return `<div class="stack">
+    <div class="df-sum">
+      <span class="df-belt ${sel.id}" style="background:${sel.cor}"><i></i></span>
+      <span class="grow"><b>${sel.nome}</b><small>${dfLimit(sel)} · você tem ${n}</small></span>
+      <span class="df-price"><b>${brl(sel.preco)}</b><small>/mês</small></span>
+      <button class="link small" data-a="payBack">Trocar</button>
+    </div>
+    <form id="payAsaas" class="df-form panel" novalidate>
+      ${has ? `<p style="margin:0 0 14px">Você já tem assinatura. Ao confirmar, as próximas cobranças passam a ser da ${sel.nome}.</p>` : `
+      <div class="f field" style="margin-bottom:16px"><label class="lbl" for="pgNome">Nome completo de quem paga</label><div class="box"><input id="pgNome" name="nome" autocomplete="name" maxlength="80" required></div></div>
+      <div class="f field" style="margin-bottom:16px"><label class="lbl" for="pgDoc">CPF ou CNPJ</label><div class="box"><input id="pgDoc" name="doc" inputmode="numeric" maxlength="18" required></div></div>`}
+      <button class="btn" type="submit" ${state.payBusy ? "disabled" : ""}>${icon("lock")}${state.payBusy ? "Um momento…" : has ? `Mudar para ${sel.nome}` : `Começar 7 dias grátis · depois ${brl(sel.preco)}/mês`}</button>
+      ${has ? "" : `<div class="fin-alert">${icon("ok", "i")}<span class="grow"><b>7 dias grátis</b>Você cadastra o cartão agora, na página segura do Asaas, mas nada é cobrado hoje. A primeira cobrança, de ${brl(sel.preco)}, será em ${new Date(Date.now() + 7 * 864e5).toLocaleDateString("pt-BR")}. Avisamos por e-mail antes. Cancele antes dessa data e nada é cobrado.</span></div>`}
+      <p class="muted small" style="margin:12px 4px 0;text-align:center;line-height:1.5"><b>Total: ${brl(sel.preco)} por mês.</b> A assinatura renova sozinha todo mês e o plano acompanha o número de alunos ativos: se a turma crescer, avisamos antes de qualquer mudança de valor. Cancele quando quiser. Se cancelar em até 7 dias da primeira assinatura, devolvemos o valor pago.</p>
+      <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O cartão é digitado na página segura do Asaas. O Dojo Fácil não recebe os dados do cartão. Ao assinar, você concorda com os Termos de Uso e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+    </form>
+  </div>`;
+}
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "payAsaas") return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (state.payBusy) return;
+  const f = e.target, nome = f.nome ? f.nome.value.trim() : "", doc = f.doc ? f.doc.value.replace(/\D/g, "") : "";
+  if (f.nome && nome.split(/\s+/).length < 2) { toast("Digite o nome completo."); f.nome.focus(); return; }
+  if (f.doc && doc.length !== 11 && doc.length !== 14) { toast("Digite um CPF (11 números) ou CNPJ (14 números)."); f.doc.focus(); return; }
+  const win = window.open("", "_blank");
+  state.payBusy = true; render();
+  try {
+    const j = await billCall({ acao: "assinar", plano: state.payPlan, nome, cpfCnpj: doc, volta: location.origin + location.pathname });
+    if (j.url) { if (win) win.location = j.url; else location.href = j.url; } else if (win) win.close();
+    toast(j.url ? "Cadastre o cartão na página do Asaas." : "Plano trocado.");
+    state.payStep = ""; await billLoad(true);
+  } catch (err) { if (win) win.close(); toast(err.message); }
+  state.payBusy = false; render();
+}, true);
 
 function payCheckout(sel, n) {
   const tab = state.payTab || "cartao";
@@ -4086,6 +4145,11 @@ function payClick(a, id, v) {
   if (a === "payBack") { state.payStep = ""; payClear(); render(); window.scrollTo(0, 0); return; }
   if (a === "payTab") { state.payTab = v; render(); return; }
   if (a === "payAgain") { payClear(); render(); return; }
+  if (a === "payCancel") {
+    if (!confirm("Cancelar a assinatura do Dojo Fácil?\n\nNão haverá novas cobranças. Se ainda estiver nos 7 dias grátis, nada é cobrado. Você continua usando até o fim do período já pago. Se a primeira assinatura foi há até 7 dias, devolvemos o valor pago.")) return;
+    billCall({ acao: "cancelar" }).then(() => { toast("Assinatura cancelada."); return billLoad(true); }).catch((err) => toast(err.message));
+    return;
+  }
 }
 function payMaisRow() {
   if (!isMestre()) return "";
@@ -4130,10 +4194,10 @@ views.leads = () => {
     ${group("Contatos da página de vendas", `<button class="link small" data-a="leadReload">${leads.busy ? "Atualizando…" : "Atualizar"}</button>`, shown.length ? `<div class="list">${shown.map((l) => {
       const first = l.name.split(" ")[0], p = leadPlan(l.students);
       const msg = `Olá, ${first}! Aqui é do Dojo Fácil. Vi que você deixou seu contato no nosso site e tem ${l.students} ${Number(l.students) === 1 ? "aluno" : "alunos"}. Posso te mostrar como o app funciona?`;
-      const wa = `https://wa.me/55${l.phone}?text=${encodeURIComponent(msg)}`;
+      const wa = `https://wa.me/55${String(l.phone || "").replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
       return `<div class="lead-row">
-        <div class="lead-top">${avat(l.name)}<span class="grow"><b>${esc(l.name)}</b><small>${leadPhone(l.phone)} · ${leadWhen(l.created_at)}</small></span><span class="pill ${(LEAD_ST.find((x) => x[0] === l.status) || [])[2] || ""}">${LEAD_LABEL[l.status] || l.status}</span></div>
-        <div class="lead-info"><span><b>${l.students}</b> ${Number(l.students) === 1 ? "aluno" : "alunos"}</span>${p ? `<span>Plano indicado: <b>${p.nome}</b> · ${brl(p.preco)}/mês</span>` : ""}</div>
+        <div class="lead-top">${avat(l.name)}<span class="grow"><b>${esc(l.name)}</b><small>${esc(leadPhone(l.phone))} · ${leadWhen(l.created_at)}</small></span><span class="pill ${(LEAD_ST.find((x) => x[0] === l.status) || [])[2] || ""}">${esc(LEAD_LABEL[l.status] || l.status)}</span></div>
+        <div class="lead-info"><span><b>${Number(l.students) || 0}</b> ${Number(l.students) === 1 ? "aluno" : "alunos"}</span>${p ? `<span>Plano indicado: <b>${p.nome}</b> · ${brl(p.preco)}/mês</span>` : ""}</div>
         <div class="lead-acts">
           <a class="btn sm" href="${wa}" target="_blank" rel="noopener" data-a="leadWa" data-id="${l.id}">${icon("chat")}Chamar no WhatsApp</a>
           <select class="lead-st" data-lead="${l.id}" aria-label="Situação de ${esc(l.name)}">${LEAD_ST.map(([k]) => `<option value="${k}" ${k === l.status ? "selected" : ""}>${LEAD_LABEL[k]}</option>`).join("")}</select>
