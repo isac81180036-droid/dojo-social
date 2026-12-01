@@ -3920,7 +3920,7 @@ var bill = { loaded: false, busy: false, data: null };
 async function billLoad(force) {
   if (!DF_PAY.ativo || (bill.loaded && !force) || bill.busy) return;
   bill.busy = true;
-  try { bill.data = await rpc("billing_mine"); } catch (e) { bill.data = null; }
+  try { bill.data = await rpc("billing_mine"); bill.err = false; } catch (e) { bill.data = null; bill.err = true; }
   bill.busy = false; bill.loaded = true; render();
 }
 async function billCall(body) {
@@ -3970,6 +3970,12 @@ function dfGate() {
   finEnsure();
   if (!fin.loaded) return CLOUD ? "wait" : "";
   if (fin.err || !finPaid()) return "";
+  if (DF_PAY.ativo) { // pagamento real (Asaas): libera com assinatura em teste grátis, ativa ou atrasada
+    billLoad();
+    if (!bill.loaded) return "wait";
+    if (bill.err) return "";
+    return bill.data && ["teste", "ativo", "atrasado"].includes(bill.data.status) ? "" : "lock";
+  }
   return dfCurrent() ? "" : "lock";
 }
 
