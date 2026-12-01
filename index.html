@@ -816,6 +816,10 @@
 
   .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--btn); color: var(--btn-ink); padding: 14px 20px; border-radius: 18px; font-size: 15px; font-weight: 600; max-width: calc(100% - 32px); box-shadow: 0 12px 30px rgba(0, 0, 0, .25); z-index: 30; }
   @media (min-width: 900px) { .toast { bottom: 28px; } }
+  /* plano obrigatório: enquanto o Professor não escolhe o plano, só a tela de planos aparece */
+  .shell.locked .tabs, .shell.locked .side .nav:not([data-a="logout"]) { display: none; }
+  .shell.locked .help-fab { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: none; }
+  .df-lock-out { display: block; margin: 4px auto 0; background: none; border: 0; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 10px; }
   /* botão de ajuda do Professor (canto inferior direito) */
   .help-fab { position: fixed; right: 14px; bottom: calc(98px + env(safe-area-inset-bottom, 0px)); z-index: 9; height: 48px; padding: 0 16px 0 6px; border: 0; border-radius: 999px; display: flex; align-items: center; gap: 8px; background: var(--btn); color: var(--btn-ink); font: inherit; font-size: 15px; font-weight: 700; box-shadow: 0 10px 26px rgba(0, 0, 0, .22); cursor: pointer; transition: transform .32s cubic-bezier(.2, .8, .2, 1); -webkit-tap-highlight-color: transparent; }
   .help-fab .q { width: 36px; height: 36px; border-radius: 50%; background: var(--lilac); color: var(--on-lilac); display: grid; place-items: center; font-size: 20px; font-weight: 800; line-height: 1; }
@@ -3043,6 +3047,8 @@ views.funcoes = () => {
 const TITLES = { insights: "Insights", inicio: "Início", chamada: "Chamada", mural: "Mural do tatame", alunos: "Alunos", aluno: "Ficha do aluno", agenda: "Agenda e escala", graduacao: "Graduação", campeonatos: "Campeonatos", funcoes: "Funções da equipe", financeiro: "Financeiro", assinatura: "Plano e pagamento", leads: "Leads", estudos: "Estudos", equipe: "Equipe técnica", mais: "Mais" };
 
 function shell() {
+  const gate = dfGate();
+  if (gate && state.view !== "assinatura") { state.view = "assinatura"; state.payStep = ""; }
   const items = navItems();
   const u = state.user;
   const tabs = items.slice(0, isStaff() ? 5 : 4).concat([["mais", "Mais", "more"]]);
@@ -3050,7 +3056,7 @@ function shell() {
   const back = state.view === "aluno" ? `<button class="sq-btn" data-a="nav" data-view="${state.from}" aria-label="Voltar">${icon("back", "")}</button>` : "";
   const mePerson = isStaff() ? staffById(u.staffId) : student(u.studentId);
   const title = state.view === "aluno" && state.sel === u.studentId ? "Meu perfil" : TITLES[state.view];
-  return `<div class="shell">
+  return `<div class="shell ${gate ? "locked" : ""}">
     <aside class="side">
       ${logo("sm")}
       ${items.map(([k, l, ic]) => `<button class="nav ${activeView === k ? "on" : ""}" data-a="nav" data-view="${k}">${icon(ic, "")}${l}</button>`).join("")}
@@ -3065,7 +3071,7 @@ function shell() {
         <h1>${title}</h1>
         <div class="r"><button class="who" data-a="me" aria-label="Abrir meu perfil">${avat(u.name, (mePerson || {}).photo)}<span class="who-t"><b>${esc(u.name.split(" ")[0])}</b><small>${userLabel(u)}</small></span></button></div>
       </header>
-      <div class="screen">${views[state.view]()}</div>
+      <div class="screen">${gate === "wait" ? `<div class="panel">${empty("Carregando seu plano…", "Só um instante.")}</div>` : views[state.view]()}</div>
     </main>
     <nav class="tabs" aria-label="Navegação">
       ${tabs.map(([k, l, ic]) => {
@@ -3955,6 +3961,18 @@ function ccPreviewNum(d, b) {
   return b === "amex" ? `${full.slice(0, 4)} ${full.slice(4, 10)} ${full.slice(10)}` : full.match(/.{1,4}/g).join(" ");
 }
 
+/* PLANO OBRIGATÓRIO: o Professor de projeto pago (academia ou projeto social com mensalidade)
+   só usa o app depois de escolher um plano. Projeto social gratuito e Admin global não passam por isso.
+   Se o financeiro não carregar (sem internet ou servidor), o app NÃO trava. */
+const dfCurrent = () => (fin && fin.data && fin.data.df) || null;
+function dfGate() {
+  if (!state.user || !isMestre() || isAdmin()) return "";
+  finEnsure();
+  if (!fin.loaded) return CLOUD ? "wait" : "";
+  if (fin.err || !finPaid()) return "";
+  return dfCurrent() ? "" : "lock";
+}
+
 views.assinatura = () => {
   if (!isMestre()) return `<div class="panel">${empty("Só o Professor responsável", "O plano do Dojo Fácil é escolhido pelo Professor responsável do projeto.")}</div>`;
   finEnsure();
@@ -3966,7 +3984,9 @@ views.assinatura = () => {
   billLoad();
   const b = DF_PAY.ativo && bill.data;
   const pct = sel.ate === null ? 100 : Math.min(100, Math.round((n / sel.ate) * 100));
+  const locked = dfGate() === "lock";
   return `<div class="stack">
+    ${locked ? `<div class="fin-alert">${icon("lock", "i")}<span class="grow"><b>Escolha seu plano para começar</b>Para usar o Dojo Fácil, escolha um dos planos abaixo. O plano indicado já está marcado pelo número de alunos.</span></div>` : ""}
     <div class="hello">
       <span class="eyebrow">${icon("credit", "i", "width:18px;height:18px")}Plano do Dojo Fácil</span>
       <h2>${n} ${n === 1 ? "aluno ativo" : "alunos ativos"}</h2>
@@ -3997,6 +4017,7 @@ views.assinatura = () => {
       <li>${icon("check", "")}Equipe ilimitada: professores, instrutores e monitores</li>
     </ul></div>
     <button class="btn" data-a="payGo" ${free ? "disabled" : ""}>${free ? "Grátis para projeto social" : `Continuar com ${sel.nome} · ${brl(sel.preco)}/mês`}</button>
+    ${locked ? `<button class="df-lock-out" data-a="logout">Sair da conta</button>` : ""}
   </div>`;
 };
 
@@ -4057,9 +4078,9 @@ function payCheckout(sel, n) {
     ${tab === "pix" ? `<div class="panel">${empty("Pix chega em breve", "Em breve você vai poder pagar o plano com QR Code do Pix, todo mês.", `<button class="btn sm outline" data-a="payTab" data-v="cartao">${icon("credit")}Usar cartão</button>`)}</div>` : payCard.done ? `
     <div class="panel df-done">
       <span class="df-ok">${icon("ok", "")}</span>
-      <b>Dados do cartão conferidos</b>
-      <p>Quando o pagamento online for ativado, é assim que você vai assinar a ${sel.nome}. Por enquanto, nada foi cobrado e os dados do cartão foram apagados.</p>
-      <button class="btn outline" data-a="payAgain">Testar de novo</button>
+      <b>${dfCurrent() && dfCurrent().plan === sel.id ? `Plano ${sel.nome} escolhido` : "Dados do cartão conferidos"}</b>
+      <p>Pagamento online em fase de testes: nada foi cobrado e os dados do cartão foram apagados. Seu acesso ao Dojo Fácil está liberado.</p>
+      <button class="btn" data-a="nav" data-view="inicio">Começar a usar</button>
     </div>` : `
     <div class="cc-scene"><div class="cc ${b ? "b-" + b : ""}" id="ccCard">
       <div class="cc-face cc-front">
@@ -4134,7 +4155,12 @@ document.addEventListener("submit", (e) => {
   if (payCard.name.trim().split(/\s+/).length < 2) { toast("Digite o nome como está impresso no cartão."); document.getElementById("ccNameIn").focus(); return; }
   if (!ccExpOk(payCard.exp)) { toast("Confira a validade (mês/ano) do cartão."); document.getElementById("ccExpIn").focus(); return; }
   if (payCard.cvv.length < (b === "amex" ? 4 : 3)) { toast("Digite o código de segurança."); document.getElementById("ccCvvIn").focus(); return; }
-  if (!DF_PAY.ativo) { payClear(); payCard.done = true; render(); window.scrollTo(0, 0); return; }
+  if (!DF_PAY.ativo) {
+    const p = DF_PLANOS.find((x) => x.id === state.payPlan);
+    payClear(); payCard.done = true;
+    if (p && fin.data) { fin.data.df = { plan: p.id, price: p.preco, at: new Date().toISOString(), mode: "teste" }; finCommit(); } else render();
+    window.scrollTo(0, 0); return;
+  }
 }, true);
 
 function payClick(a, id, v) {
