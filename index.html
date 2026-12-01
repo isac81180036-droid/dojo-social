@@ -141,6 +141,53 @@
   .forgot { display: flex; justify-content: flex-end; margin: -6px 0 22px; }
   .signup { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 26px; color: var(--muted); }
   .version { text-align: center; color: var(--faint); font-size: 13px; margin-top: 28px; }
+  /* ===== Tela de entrar: celular em pilha; computador em tela inteira, dividida em duas colunas ===== */
+  .app.is-login { max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; }
+  .login { flex: 1; display: flex; flex-direction: column; min-height: 100%; }
+  .lg-hero { position: relative; overflow: hidden; padding: 14px 20px 58px; background: #D8BAE7; color: #15130F; --logo-gap: #D8BAE7; }
+  .lg-hero .w-blobs { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lg-hero .w-gi { display: none; }
+  .lg-hero > *:not(.w-blobs):not(.w-gi) { position: relative; z-index: 1; }
+  .lg-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 30px; }
+  .lg-top .sq-btn { background: rgba(255, 255, 255, .55); color: #15130F; }
+  .lg-hero .logo { color: #15130F; }
+  .lg-hello { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .6); font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+  .lg-hello i { width: 8px; height: 8px; border-radius: 50%; background: #1F7A3A; }
+  .lg-hero h1 { margin: 0; font-size: clamp(36px, 10vw, 46px); font-weight: 800; line-height: .98; letter-spacing: -.04em; text-wrap: balance; max-width: 13ch; }
+  .lg-hero p { margin: 12px 0 0; font-size: 16px; line-height: 1.45; color: #3A2F42; max-width: 34ch; }
+  .lg-card { position: relative; margin-top: -30px; padding: 28px 20px 8px; background: var(--ground); border-radius: 30px 30px 0 0; flex: 1; }
+  .lg-inner { width: 100%; max-width: 440px; margin: 0 auto; }
+  .lg-card .btn[disabled] { opacity: .7; cursor: progress; }
+  .lg-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: lgspin .7s linear infinite; }
+  @keyframes lgspin { to { transform: rotate(360deg); } }
+  .lg-or { display: flex; align-items: center; gap: 12px; margin: 22px 0 16px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .lg-first { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; background: var(--surface); border: 0; border-radius: 20px; padding: 14px 16px; color: var(--ink); font: inherit; cursor: pointer; }
+  .lg-first b { display: block; font-size: 16px; }
+  .lg-first small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; line-height: 1.35; }
+  .lg-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 26px 0 8px; color: var(--muted); font-size: 13px; text-align: center; }
+  .lg-foot svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+  .lg-foot a { color: var(--ink-2); font-weight: 700; }
+  .lg-desk { display: none; }
+  @media (min-width: 900px) {
+    .login { flex-direction: row; min-height: 100vh; }
+    .lg-hero { flex: 1.1; display: flex; flex-direction: column; padding: 36px 56px; min-height: 100vh; }
+    .lg-hero .w-gi { display: block; height: 58%; z-index: 0; }
+    .lg-top { margin-bottom: 9vh; }
+    .lg-top .sq-btn { display: none; }
+    .lg-hero h1 { font-size: clamp(46px, 4.6vw, 68px); }
+    .lg-hero p { font-size: 18px; }
+    .lg-card { flex: 1; margin: 0; border-radius: 0; padding: 48px 56px; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; }
+    .lg-desk { display: block; margin-bottom: 26px; }
+    .lg-desk h2 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 6px; }
+    .lg-desk p { margin: 0; color: var(--muted); }
+    .lg-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 26px; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+    .lg-back svg { width: 20px; height: 20px; fill: currentColor; }
+  }
+  .esq-opt { background: var(--surface); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+  .esq-opt > b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .esq-opt p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+  .esq-opt .btn { margin-top: 14px; }
   .switch-row { width: 100%; display: flex; align-items: center; gap: 14px; background: var(--surface); border: 0; border-radius: 20px; padding: 14px 16px; color: var(--ink); cursor: pointer; text-align: left; margin: 2px 0 28px; font-size: 17px; font-weight: 500; }
   .switch-row small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; margin-top: 2px; }
   .sw-t { width: 52px; height: 32px; border-radius: 16px; background: var(--surface-2); position: relative; flex: none; transition: background .2s; }
@@ -1536,14 +1583,14 @@ const logo = (cls = "") => `
     <div class="word">dojo<br class="br"> fácil</div>
   </div>`;
 
-function field({ id, label, hint, ic, left = "", type = "text", placeholder = "", value = "", disabled = false, right = "", mode = "" }) {
+function field({ id, label, hint, ic, left = "", type = "text", placeholder = "", value = "", disabled = false, right = "", mode = "", ac = "off" }) {
   return `
     <div class="field">
       ${label ? `<label class="lbl" for="${id}">${label}</label>` : ""}
       ${hint ? `<p class="hint">${hint}</p>` : ""}
       <div class="box ${disabled ? "disabled" : ""}">
         ${left}${ic ? icon(ic) : ""}
-        <input id="${id}" type="${type}" placeholder="${placeholder}" value="${esc(value)}" ${disabled ? "disabled" : ""} ${mode ? `inputmode="${mode}"` : ""} autocomplete="off">
+        <input id="${id}" type="${type}" placeholder="${placeholder}" value="${esc(value)}" ${disabled ? "disabled" : ""} ${mode ? `inputmode="${mode}"` : ""} autocomplete="${ac}"${type === "email" ? ' autocapitalize="none" spellcheck="false"' : ""}>
         ${right}
       </div>
     </div>`;
@@ -1597,23 +1644,45 @@ const auth = {
       </div>
     </div>`,
 
-  login: () => `
-    <div class="screen onb">
-      <div class="onb-top"><button class="sq-btn" data-a="goAuth" data-to="welcome" aria-label="Voltar">${icon("back", "")}</button></div>
-      <h1 class="big">Acesse seu dojo</h1>
-      <p class="lead">Entre com suas credenciais para continuar.</p>
-      <form id="loginForm" novalidate>
-        ${field({ id: "email", label: "E-mail", ic: "email", type: "email", placeholder: "seu@email.com", value: state.email })}
-        ${field({ id: "password", label: "Senha", ic: "lock", type: state.showPass ? "text" : "password", placeholder: "********", value: state.password,
-          right: `<button type="button" class="iconbtn" data-a="togglePass" aria-label="${state.showPass ? "Ocultar senha" : "Mostrar senha"}">${icon(state.showPass ? "eye" : "eyeOff")}</button>` })}
-        <div class="forgot"><button type="button" class="link" data-toast="Enviamos um link de recuperação para o seu e-mail.">Esqueci minha senha</button></div>
-        <button class="btn" type="submit">Entrar</button>
-        <button class="btn outline" type="button" data-toast="Digite o código enviado pelo seu professor.">${icon("key")}Entrar com código</button>
-      </form>
-      ${CLOUD ? `<div class="signup"><span>Já tinha cadastro e ainda não tem senha?</span><button class="link" data-a="goAuth" data-to="primeiro">Primeiro acesso</button></div>` : ""}
-      <div class="signup"><span>Não possui uma conta?</span><button class="link" data-a="goAuth" data-to="tipo">Criar conta</button></div>
-      <p class="version">Versão 1.2.0</p>
-    </div>`,
+  login: () => {
+    const h = new Date().getHours();
+    const hello = h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+    return `
+    <div class="screen login">
+      <div class="lg-hero">
+        ${BLOBS}
+        <div class="lg-top">
+          <button class="sq-btn" data-a="goAuth" data-to="welcome" aria-label="Voltar">${icon("back", "")}</button>
+          ${logo("sm")}
+          <span style="width:44px" aria-hidden="true"></span>
+        </div>
+        <span class="lg-hello"><i aria-hidden="true"></i>${hello}! Oss</span>
+        <h1>Bem-vindo de volta ao tatame.</h1>
+        <p>Entre para fazer a chamada, ver o mural e acompanhar a sua academia.</p>
+        ${GI_ART}
+      </div>
+      <div class="lg-card">
+        <div class="lg-inner">
+          <div class="lg-desk">
+            <button class="lg-back" data-a="goAuth" data-to="welcome">${icon("back", "")}Voltar</button>
+            <h2>Entrar</h2>
+            <p>Use o e-mail e a senha da sua conta.</p>
+          </div>
+          <form id="loginForm" novalidate>
+            ${field({ id: "email", label: "E-mail", ic: "email", type: "email", placeholder: "seu@email.com", value: state.email, ac: "username" })}
+            ${field({ id: "password", label: "Senha", ic: "lock", type: state.showPass ? "text" : "password", placeholder: "Sua senha", value: state.password, ac: "current-password",
+              right: `<button type="button" class="iconbtn" data-a="togglePass" aria-label="${state.showPass ? "Ocultar senha" : "Mostrar senha"}">${icon(state.showPass ? "eye" : "eyeOff")}</button>` })}
+            <div class="forgot"><button type="button" class="link" data-a="esqueci">Esqueci minha senha</button></div>
+            <button class="btn" type="submit" ${state.loggingIn ? "disabled" : ""}>${state.loggingIn ? `<span class="lg-spin" aria-hidden="true"></span>Entrando…` : "Entrar"}</button>
+          </form>
+          ${CLOUD ? `<div class="lg-or">ou</div>
+          <button class="lg-first" data-a="goAuth" data-to="primeiro"><span class="bdg">${icon("key")}</span><span class="grow"><b>Primeiro acesso</b><small>Já está cadastrado na academia, mas ainda não criou senha</small></span>${chev()}</button>` : ""}
+          <div class="signup"><span>Ainda não tem conta?</span><button class="link" data-a="goAuth" data-to="tipo">Criar conta</button></div>
+          <p class="lg-foot">${icon("lock", "")}<span>Conexão protegida. Veja a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></p>
+        </div>
+      </div>
+    </div>`;
+  },
 
   profile: () => `
     <div class="screen onb">
@@ -3223,6 +3292,21 @@ const sheets = {
     </form>`;
   },
 
+  esqueci: () => `<div>
+      ${sheetHead("Esqueceu a senha?")}
+      <p class="muted" style="margin:-8px 0 18px;line-height:1.5">Por segurança, a senha é liberada de novo por quem cuida da sua academia. Veja o seu caso:</p>
+      <div class="esq-opt">
+        <b>Sou aluno, instrutor ou monitor</b>
+        <p>Peça ao Professor responsável para abrir a sua ficha e tocar em <b>Liberar novo acesso</b>. Depois, entre em <b>Primeiro acesso</b> com o mesmo e-mail e crie uma senha nova.</p>
+        ${CLOUD ? `<button class="btn outline" type="button" data-a="goAuth" data-to="primeiro">${icon("key")}Ir para Primeiro acesso</button>` : ""}
+      </div>
+      <div class="esq-opt">
+        <b>Sou o Professor responsável</b>
+        <p>Fale com o suporte do Dojo Fácil usando o e-mail da sua conta. A gente confere que é você e libera o acesso.</p>
+        <a class="btn outline" style="text-decoration:none" href="mailto:isac81180036@gmail.com?subject=${encodeURIComponent("Dojo Fácil · Esqueci minha senha")}&body=${encodeURIComponent("Olá! Sou Professor responsável e esqueci a senha.\n\nE-mail da conta: " + (state.email || "") + "\nNome da academia: ")}">${icon("email")}Falar com o suporte</a>
+      </div>
+    </div>`,
+
   novaSenha: () => `<form id="sheetForm" data-kind="novaSenha">
       ${sheetHead("Crie sua nova senha")}
       <p class="muted" style="margin:-8px 0 16px;line-height:1.5">O Dojo Fácil agora usa <b style="color:var(--ink)">senha</b> para proteger os dados dos alunos. Se é a sua primeira vez entrando depois da atualização, crie sua senha abaixo. Você só faz isso <b style="color:var(--ink)">uma vez</b>.</p>
@@ -3367,7 +3451,7 @@ const sheetRoot = document.getElementById("sheetRoot");
 
 function render(focusId) {
   if (!state.user) {
-    app.className = state.screen === "welcome" ? "app is-welcome" : "app";
+    app.className = state.screen === "welcome" ? "app is-welcome" : state.screen === "login" ? "app is-login" : "app";
     app.innerHTML = auth[state.screen]();
   } else if (pendingOf()) {
     app.className = "app";
@@ -3376,7 +3460,7 @@ function render(focusId) {
     app.className = "";
     app.innerHTML = shell();
   }
-  sheetRoot.innerHTML = state.sheet && (state.user || state.sheet.kind === "opcoes" || state.sheet.kind === "novaSenha") ?`<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-modal="true">${sheets[state.sheet.kind]()}</div></div>` : "";
+  sheetRoot.innerHTML = state.sheet && (state.user || state.sheet.kind === "opcoes" || state.sheet.kind === "novaSenha" || state.sheet.kind === "esqueci") ?`<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-modal="true">${sheets[state.sheet.kind]()}</div></div>` : "";
   if (state.user && !introOpen) setTimeout(maybeShowIntro, 400);
   if (CLOUD) hydrateVideos();
   if (focusId) {
@@ -4427,6 +4511,7 @@ document.addEventListener("click", (e) => {
   switch (a) {
     /* auth */
     case "togglePass": state.showPass = !state.showPass; render("password"); break;
+    case "esqueci": openSheet({ kind: "esqueci" }); break;
     case "goAuth": state.screen = el.dataset.to; state.sheet = null; render(); window.scrollTo(0, 0); break;
     case "options": openSheet({ kind: "opcoes" }); break;
     case "theme": setTheme(theme === "escuro" ? "claro" : "escuro"); render(); break;
@@ -4648,13 +4733,16 @@ document.addEventListener("submit", (e) => {
     if (!/^\S+@\S+\.\S+$/.test(state.email)) return toast("Digite um e-mail válido, como nome@email.com.");
     if (state.password.length < 4) return toast("Digite sua senha (mínimo 4 caracteres).");
     if (CLOUD) {
+      if (state.loggingIn) return;
+      state.loggingIn = true; render();
       (async () => {
         try { await signIn(state.email, state.password); }
         catch (e) {
+          state.loggingIn = false; render();
           if (e.status === 400) { state.password2 = ""; return openSheet({ kind: "novaSenha" }); }
           return toast(e.message || "Sem conexão com o servidor.");
         }
-        await afterAuth();
+        try { await afterAuth(); } finally { state.loggingIn = false; if (state.screen === "login" && !state.user) render(); }
       })();
       return;
     }
