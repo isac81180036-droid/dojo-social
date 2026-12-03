@@ -1274,7 +1274,7 @@ function applyServer(r) {
     if (JSON.stringify(local) !== sync.base) data = merge3(JSON.parse(sync.base), local, remote);
   }
   sync.base = JSON.stringify(remote); sync.version = r.version; sync.kind = r.kind; sync.pid = own;
-  db = Object.assign(EMPTY_DB(), data, { projects, posts: r.posts || [] });
+  db = Object.assign(EMPTY_DB(), data, { projects, posts: (r.posts || []).filter((x) => x.pid === own) });  /* Mural só da própria academia (LGPD/ECA: menores não vão para outras academias) */
   db.staff = [...(data.staff || []), ...extHeads(projects, own)];
   sync.pending = r.kind === "staff" && JSON.stringify(projectData()) !== sync.base;
   if (r.kind === "staff") { const t = staffById(r.person_id); state.user = t ? { role: t.role, staffId: t.id, name: t.name, admin: !!r.admin } : null; }
@@ -2415,26 +2415,25 @@ views.mural = () => {
     </button>
     ${!isStaff() && nVid ? `<div class="banner">${badge("play")}<div class="grow"><b>Assista uma parte do treino</b><span class="muted small">${nVid} ${nVid === 1 ? "vídeo publicado" : "vídeos publicados"} pela equipe. Toque no play para assistir.</span></div><button class="btn sm" data-a="feed" data-v="videos">Ver vídeos</button></div>` : ""}
     <div class="stories" role="group" aria-label="Filtrar o mural">
-      ${story("todos", "Toda a rede", `${db.posts.length} posts`, "background:var(--lilac);color:var(--on-lilac)", icon("grid", ""))}
+      ${story("todos", "Minha academia", `${db.posts.length} posts`, "background:var(--lilac);color:var(--on-lilac)", icon("grid", ""))}
       ${story("videos", "Vídeos do treino", `${nVid} ${nVid === 1 ? "vídeo" : "vídeos"}`, "background:var(--ink);color:var(--ground)", icon("play", ""))}
-      ${db.projects.map((p) => story(p.id, p.name, `${countOf(p.id)} posts${p.id === myPid() ? " · meu" : ""}`, `background:${p.color};color:#FFFFFF`, projInitials(p.name))).join("")}
+      ${db.projects.filter((p) => p.id === myPid()).map((p) => story(p.id, p.name, `${countOf(p.id)} posts${p.id === myPid() ? " · meu" : ""}`, `background:${p.color};color:#FFFFFF`, projInitials(p.name))).join("")}
     </div>
-    <p class="mural-sum">Últimos 7 dias: <b>${ofWeek.length}</b> ${ofWeek.length === 1 ? "publicação" : "publicações"} · <b>${tagged}</b> alunos marcados · <b>${db.projects.length}</b> academias na rede</p>
+    <p class="mural-sum">Últimos 7 dias: <b>${ofWeek.length}</b> ${ofWeek.length === 1 ? "publicação" : "publicações"} · <b>${tagged}</b> alunos marcados </p>
     <div class="mural">
       <div class="feed">
         ${list.map(postCard).join("") || `<div class="panel">${empty("Nenhuma publicação aqui", "Tire uma foto no fim do treino e marque quem estava no tatame.")}</div>`}
         <p class="muted small center feed-note">${note}</p>
       </div>
       <aside class="rail">
-        ${group("Semana na rede", "", `<div class="rail-stats">
+        ${group("Semana na academia", "", `<div class="rail-stats">
           <div><b>${ofWeek.length}</b><span>Posts · 7 dias</span></div>
           <div><b>${tagged}</b><span>Alunos marcados</span></div>
-          <div><b>${db.projects.length}</b><span>Academias</span></div>
         </div>`)}
-        ${top ? group("Destaque da rede", `<span class="pill pos">${top.likes.length} Oss</span>`, `
+        ${top ? group("Destaque da semana", `<span class="pill pos">${top.likes.length} Oss</span>`, `
           <p class="muted" style="margin:0 0 10px;line-height:1.5;font-size:14px">${esc(top.caption.slice(0, 110))}${top.caption.length > 110 ? "…" : ""}</p>
           <div class="meta"><span class="dotmark" style="background:${project(top.pid).color}"></span><span>${esc(project(top.pid).name)} · ${whenLabel(top.at)}</span></div>`) : ""}
-        ${group("Academias da rede", "", db.projects.map((p) => `<button class="rail-item" data-a="feed" data-v="${p.id}">
+        ${group("Minha academia", "", db.projects.filter((p) => p.id === myPid()).map((p) => `<button class="rail-item" data-a="feed" data-v="${p.id}">
             <span class="dotmark" style="background:${p.color};width:10px;height:10px"></span>
             <span class="grow"><span class="nm">${esc(p.name)}</span><span class="meta small"><span>${esc(p.city)}</span></span></span>
             <span class="pill">${countOf(p.id)}</span>
