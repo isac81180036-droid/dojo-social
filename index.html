@@ -860,6 +860,31 @@
   .notebox textarea::placeholder { color: var(--faint); }
   .counter { text-align: right; color: var(--muted); font-size: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .photo-prev { width: 100%; max-height: 220px; object-fit: cover; border-radius: 18px; margin-top: 10px; }
+  /* chamada pela foto: rostos encontrados na foto do Mural */
+  .face-box { margin-top: 12px; background: var(--surface); border-radius: 18px; padding: 14px; }
+  .face-box:empty { display: none; }
+  .face-msg { display: flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
+  .face-msg b { display: block; color: var(--ink); }
+  .face-msg svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+  .face-msg .lg-spin { flex: none; }
+  .face-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .face-head span { color: var(--pos); font-size: 14px; font-weight: 700; }
+  .face-strip { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+  .face-strip::-webkit-scrollbar { display: none; }
+  .face-it { flex: none; width: 76px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .face-it img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid var(--line); }
+  .face-it.ok { color: var(--ink); }
+  .face-it.ok img { border-color: var(--pos-fill); }
+  .face-it.on img { border-color: var(--ink); }
+  .face-it span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .face-pick { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .face-pick > b { display: block; margin-bottom: 10px; font-size: 14px; }
+  .face-pick .chip { background: var(--surface-2); }
+  .face-pick .chip.on { background: var(--btn); color: var(--btn-ink); }
+  .face-ok { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border-radius: 16px; padding: 14px; cursor: pointer; margin-bottom: 16px; }
+  .face-ok input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ink); flex: none; }
+  .face-ok b { display: block; }
+  .face-ok small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.4; margin-top: 2px; }
 
   .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--btn); color: var(--btn-ink); padding: 14px 20px; border-radius: 18px; font-size: 15px; font-weight: 600; max-width: calc(100% - 32px); box-shadow: 0 12px 30px rgba(0, 0, 0, .25); z-index: 30; }
   @media (min-width: 900px) { .toast { bottom: 28px; } }
@@ -1246,6 +1271,7 @@ function forceLogout(msg) {
   setSession(null); resetSync();
   db = EMPTY_DB(); state.user = null; state.sheet = null; state.screen = "welcome";
   try { localStorage.removeItem(KEY); } catch (e) {}
+  faceWipe();
   render(); window.scrollTo(0, 0);
   if (msg) toast(msg);
 }
@@ -2074,6 +2100,7 @@ views.chamada = () => {
       <div class="sec-h" style="margin:4px 0 0;flex-wrap:wrap">
         <div class="tally"><span class="pill pos">${p} presentes</span><span class="pill" style="background:var(--abs-soft);color:var(--abs)">${a} ausentes</span><span class="pill">${r.length - p - a} sem marcar</span></div>
         ${future ? `<span class="muted small">Disponível no dia da aula</span>` : `<button class="btn sm outline" data-a="allPresent" ${p + a === r.length ? "disabled" : ""}>Restantes presentes</button>`}
+        ${c.date === TODAY() ? `<button class="btn sm outline" data-a="callPhoto">${icon("camera")}Chamada pela foto</button>` : ""}
       </div>
     </div>
     <div class="panel call" style="padding:4px 12px">
@@ -2145,6 +2172,7 @@ views.aluno = () => {
       <div class="facts">
         <div><span>Academia</span><b>${esc(project(s.pid).name)}</b></div>
         <div><span>Entrada na academia</span><b>${br(s.joined)}</b></div>
+        <div><span>Reconhecimento facial</span><b>${s.faceOk ? "Autorizado" : "Não autorizado"}</b></div>
         <div><span>Kimono</span><b>${esc(s.kimono || "—")}</b></div>
         <div><span>Escola</span><b>${esc(s.school || "—")}</b></div>
         <div><span>Responsável</span><b>${esc(s.guardian || "—")}</b></div>
@@ -3159,6 +3187,7 @@ const modalTop = () => `<div class="grab"></div><div class="sh-x"><button type="
 /* Central de ajuda do Professor: perguntas frequentes (texto fixo, sem dados de alunos) */
 const AJUDA_FAQ = [
   ["Como faço a chamada?", "Abra a aba <b>Chamada</b>, escolha o dia com as setas e toque na aula. Toque em <b>P</b> para presente ou <b>A</b> para ausente. O botão <b>Restantes presentes</b> marca de uma vez todos que faltam. Tudo é salvo sozinho, a cada toque."],
+  ["Como faço a chamada pela foto?", "Poste a foto do treino no <b>Mural</b> (ou toque em <b>Chamada pela foto</b> na tela da Chamada). O app procura os alunos na foto, marca quem reconheceu e, ao publicar, dá presença na aula de hoje. Toque num rosto para corrigir ou dizer quem é. Só funciona para alunos com <b>Reconhecimento facial autorizado</b> na ficha, e a foto de perfil do aluno ajuda o app a reconhecer."],
   ["Como registro um Fato Observado (FO)?", "Na <b>Chamada</b>, toque no botão <b>±</b> ao lado do aluno. Escolha <b>FO+</b> (algo bom) ou <b>FO−</b> (algo a melhorar), a categoria, escreva uma justificativa curta e toque em <b>Registrar</b>."],
   ["Um aluno pediu para entrar. Como aceito?", "Os pedidos aparecem no <b>Início</b> e na aba <b>Alunos</b>, no bloco <b>Pedidos para entrar</b>. Toque em aceitar ou recusar. Só depois de aceito o aluno vê os dados da academia."],
   ["Como cadastro um aluno novo?", "Na aba <b>Alunos</b>, toque em <b>Novo aluno</b> e preencha os dados. Se preferir, o próprio aluno (ou o responsável) cria a conta pelo app em <b>Criar conta</b> e escolhe a sua academia. Você só aceita o pedido."],
@@ -3204,6 +3233,7 @@ const sheets = {
       <div class="row2">${fi("lastGrad", "Última graduação", v("lastGrad", TODAY()), "date", true)}${fi("joined", "Data de entrada", v("joined", TODAY()), "date", true)}</div>
       <div class="row2">${fs("kimono", "Kimono", KIMONO.map((k) => opt(k, k, v("kimono", "A1"))).join(""))}${fs("school", "Status escolar", SCHOOL.map((k) => opt(k, k, v("school", "Matriculado"))).join(""))}</div>
       <div class="row2">${fi("guardian", "Responsável", v("guardian"))}${fi("phone", "Telefone", v("phone"), "tel")}</div>
+      <label class="face-ok"><input type="checkbox" name="faceOk" ${v("faceOk", false) ? "checked" : ""}> <span><b>Reconhecimento facial autorizado</b><small>Marque só depois que o aluno (ou o responsável, se for menor) autorizar. Com isso, o app reconhece o aluno nas fotos do Mural e marca a presença. O reconhecimento é feito neste aparelho e pode ser desligado quando quiser.</small></span></label>
       <button class="btn" type="submit">${s ? "Salvar alterações" : "Cadastrar aluno"}</button>
       ${s && CLOUD ? `<button class="btn outline" type="button" data-a="resetAccess" data-id="${s.id}">${icon("key")}Liberar novo acesso (esqueceu a senha)</button>` : ""}
       ${s ? `<button class="btn outline" type="button" data-a="archiveStudent" data-id="${s.id}" style="color:var(--abs)">Desativar aluno</button>` : ""}
@@ -3336,6 +3366,7 @@ const sheets = {
     const pr = project(myPid());
     const roster = myStudents().filter((s) => s.active).sort((a, b) => display(a).localeCompare(display(b)));
     const todays = classesOn(TODAY());
+    if (sh.callClass === undefined) { sh.callClass = faceCallDefault(); sh.markCall = canTeach() && !!sh.callClass; }
     return `<form id="sheetForm" data-kind="post">
       ${sheetHead(isStaff() && CLOUD ? "Foto ou vídeo do treino" : "Foto do fim do treino")}
       <div class="item" style="padding-top:0;border:0">${avat(state.user.name, (isStaff() ? staffById(state.user.staffId) : student(state.user.studentId) || {}).photo)}<div class="grow"><div class="nm">${esc(state.user.name)}</div><div class="meta"><span class="dotmark" style="background:${pr.color}"></span><span>${esc(pr.name)} · ${esc(pr.city)}</span></div></div></div>
@@ -3346,11 +3377,13 @@ const sheets = {
       <div class="upbar" id="upbar" hidden><i></i></div>` : ""}
       <input id="photo" type="file" accept="image/*" hidden>
       <img id="photoPrev" class="photo-prev" alt="Prévia da foto do treino" ${sh.photo ? `src="${sh.photo}"` : "hidden"}>
+      <div id="faceBox" class="face-box">${faceBoxHtml(sh)}</div>
       <label class="lbl" style="margin-top:18px" for="postCaption">Legenda</label>
       <div class="notebox"><textarea id="postCaption" maxlength="180" placeholder="Como foi o treino de hoje?" required>${esc(sh.caption)}</textarea></div>
       <div class="counter" id="capCount">${sh.caption.length}/180</div>
-      ${todays.length ? `<p class="muted small" style="margin:8px 0 0">Aula de hoje: ${esc(todays[0].technique)}</p>` : ""}
-      <label class="lbl" style="margin-top:18px">Marcar quem estava no tatame <span class="muted small">(${sh.tags.length})</span></label>
+      ${canTeach() && todays.length && !sh.videoFile ? `<button type="button" class="switch-row" style="margin-top:14px" data-a="faceCall" role="switch" aria-checked="${!!sh.markCall}"><span class="grow">Fazer a chamada com esta foto<small>Quem for marcado na foto fica presente na aula de hoje${todays.length === 1 ? ` (${todays[0].time} · ${esc(todays[0].technique)})` : ""}.</small></span><span class="sw-t" aria-hidden="true"></span></button>
+      ${todays.length > 1 && sh.markCall ? `<div class="chips" style="flex-wrap:wrap;margin-top:10px" role="group" aria-label="Aula da chamada">${todays.map((c) => `<button type="button" class="chip ${sh.callClass === c.id ? "on" : ""}" data-a="faceClass" data-id="${c.id}" aria-pressed="${sh.callClass === c.id}">${c.time} · ${esc(c.technique)}</button>`).join("")}</div>` : ""}` : todays.length ? `<p class="muted small" style="margin:8px 0 0">Aula de hoje: ${esc(todays[0].technique)}</p>` : ""}
+      <label class="lbl" style="margin-top:18px">Marcar quem estava no tatame <span class="muted small" id="tagCount">(${sh.tags.length})</span></label>
       <div class="chips" style="flex-wrap:wrap">${roster.map((s) => `<button type="button" class="chip ${sh.tags.includes(s.id) ? "on" : ""}" data-a="tagStudent" data-id="${s.id}" aria-pressed="${sh.tags.includes(s.id)}">${esc(display(s))}</button>`).join("") || `<span class="muted small">Nenhum aluno cadastrado na academia.</span>`}</div>
       <div class="row2" style="margin-top:16px"><button type="button" class="btn sm outline" style="width:100%" data-a="tagAll">Marcar todos</button><button type="button" class="btn sm outline" style="width:100%" data-a="tagNone">Limpar</button></div>
       <button class="btn" type="submit" id="postSubmit" style="margin-top:18px" ${sh.uploading ? "disabled" : ""}>${sh.uploading ? "Enviando vídeo…" : "Publicar no mural"}</button>
@@ -4406,13 +4439,213 @@ document.addEventListener("change", async (e) => {
     return;
   }
   if (e.target.id !== "photo" || !e.target.files[0] || !state.sheet) return;
+  const pFile = e.target.files[0], pSheet = state.sheet;
   try {
-    const url = await compress(e.target.files[0]);
-    state.sheet.photo = url;
+    const url = await compress(pFile);
+    pSheet.photo = url;
     const img = document.getElementById("photoPrev");
-    img.src = url; img.hidden = false;
-  } catch (err) { toast("Não foi possível ler a imagem. Tente outra foto."); }
+    if (img) { img.src = url; img.hidden = false; }
+  } catch (err) { toast("Não foi possível ler a imagem. Tente outra foto."); return; }
+  if (state.sheet === pSheet && pSheet.kind === "post") faceScan(pFile, pSheet); // reconhece na foto original, antes de reduzir
 });
+
+/* ================= CHAMADA PELA FOTO (reconhecimento facial) =================
+   Tudo roda no aparelho de quem posta: a foto NÃO é enviada a nenhum serviço de reconhecimento.
+   - Só entram alunos com "Reconhecimento facial autorizado" na ficha (s.faceOk), marcado pelo Professor
+     depois da autorização do aluno ou do responsável (dado biométrico: LGPD, art. 11 e 14).
+   - A "assinatura" do rosto (128 números) fica só neste aparelho (localStorage); nunca vai para o servidor.
+   - Referências de cada aluno: a foto de perfil + os rostos que a equipe confirmou em fotos anteriores.
+   - Motor: face-api (TensorFlow.js), em vendor/face, baixado só quando alguém escolhe uma foto. */
+const FACE_DIR = "vendor/face", FACE_MAX = 0.5, FACE_SURE = 0.42, FACE_GAP = 0.04, FACE_KEEP = 6;
+var face = { ready: false, loading: null, store: null, storePid: "" };
+const faceAllowed = () => myStudents().filter((s) => s.active && s.faceOk);
+const faceKey = () => "dojo-rostos-" + myPid();
+function faceStore() {
+  if (face.store && face.storePid === myPid()) return face.store;
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(faceKey()) || "{}") || {}; } catch (e) { st = {}; }
+  face.store = st; face.storePid = myPid();
+  return st;
+}
+function faceStoreSave() {
+  const st = faceStore(), ok = new Set(faceAllowed().map((s) => s.id));
+  Object.keys(st).forEach((k) => { if (!ok.has(k)) delete st[k]; }); // sem autorização: a assinatura é apagada
+  try { localStorage.setItem(faceKey(), JSON.stringify(st)); } catch (e) { /* aparelho sem espaço: segue só na memória */ }
+}
+function faceForget(sid) {
+  const st = faceStore();
+  if (!st[sid]) return;
+  delete st[sid];
+  try { localStorage.setItem(faceKey(), JSON.stringify(st)); } catch (e) { /* sem espaço */ }
+}
+/* ao sair da conta, as assinaturas de rosto guardadas neste aparelho são apagadas */
+function faceWipe() {
+  if (typeof face !== "undefined" && face) { face.store = null; face.storePid = ""; }
+  try { Object.keys(localStorage).filter((k) => k.indexOf("dojo-rostos-") === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* sem acesso ao armazenamento */ }
+}
+const faceRound = (d) => Array.from(d, (x) => Math.round(x * 10000) / 10000);
+const faceDist = (a, b) => { let s = 0; for (let i = 0; i < 128; i++) { const t = a[i] - b[i]; s += t * t; } return Math.sqrt(s); };
+const photoSig = (p) => (p ? p.length + ":" + p.slice(-32) : "");
+
+function faceLoad() {
+  if (face.ready) return Promise.resolve();
+  if (!face.loading) {
+    face.loading = new Promise((res, rej) => {
+      if (window.faceapi) return res();
+      const s = document.createElement("script");
+      s.src = FACE_DIR + "/face-api.js";
+      s.onload = () => res();
+      s.onerror = () => rej(new Error("sem conexão para baixar o reconhecimento"));
+      document.head.appendChild(s);
+    }).then(() => {
+      const m = FACE_DIR + "/model";
+      return Promise.all([faceapi.nets.ssdMobilenetv1.loadFromUri(m), faceapi.nets.faceLandmark68Net.loadFromUri(m), faceapi.nets.faceRecognitionNet.loadFromUri(m)]);
+    }).then(() => { face.ready = true; })
+      .catch((e) => { face.loading = null; throw e; });
+  }
+  return face.loading;
+}
+const faceOpts = (min, max) => new faceapi.SsdMobilenetv1Options({ minConfidence: min, maxResults: max });
+/* foto original num canvas de até 1600 px (rostos pequenos de foto em grupo ainda ficam legíveis) */
+function faceImage(file, max = 1600) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("não foi possível ler a imagem")); };
+    img.src = url;
+  });
+}
+const faceImgFromUrl = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+function faceThumb(canvas, box) {
+  const padX = box.width * 0.25, x = Math.max(0, box.x - padX), y = Math.max(0, box.y - padX);
+  const w = Math.min(canvas.width - x, box.width + padX * 2), h = Math.min(canvas.height - y, box.height + padX * 2);
+  const c = document.createElement("canvas"); c.width = c.height = 96;
+  c.getContext("2d").drawImage(canvas, x, y, w, h, 0, 0, 96, 96);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+/* assinatura a partir da foto de perfil de cada aluno autorizado (recalcula só quando a foto muda) */
+async function faceRefs() {
+  const st = faceStore();
+  for (const s of faceAllowed()) {
+    const e = (st[s.id] = st[s.id] || { sig: "", ref: null, got: [] });
+    const sig = photoSig(s.photo);
+    if (e.sig === sig) continue;
+    e.sig = sig; e.ref = null;
+    if (!s.photo) continue;
+    try {
+      const d = await faceapi.detectSingleFace(await faceImgFromUrl(s.photo), faceOpts(0.4, 1)).withFaceLandmarks().withFaceDescriptor();
+      if (d) e.ref = faceRound(d.descriptor);
+    } catch (err) { /* foto de perfil ilegível: o aluno fica sem essa referência */ }
+  }
+  faceStoreSave();
+}
+/* compara cada rosto com os alunos autorizados; um aluno só pode ser um rosto por foto */
+function faceMatch(descs) {
+  const st = faceStore();
+  const pool = faceAllowed().map((s) => { const e = st[s.id] || {}; return { id: s.id, refs: [e.ref].concat(e.got || []).filter(Boolean) }; }).filter((p) => p.refs.length);
+  const cand = [];
+  descs.forEach((d, fi) => {
+    const r = pool.map((p) => [p.id, Math.min.apply(null, p.refs.map((x) => faceDist(d, x)))]).sort((a, b) => a[1] - b[1]);
+    if (!r.length || r[0][1] > FACE_MAX) return;
+    if (r.length > 1 && r[0][1] > FACE_SURE && r[1][1] - r[0][1] < FACE_GAP) return; // dois alunos parecidos: a equipe diz quem é
+    cand.push({ fi, sid: r[0][0], dist: r[0][1] });
+  });
+  const out = {}, used = new Set();
+  cand.sort((a, b) => a.dist - b.dist).forEach((c) => { if (used.has(c.sid)) return; used.add(c.sid); out[c.fi] = c; });
+  return out;
+}
+async function faceScan(file, sh) {
+  if (!isStaff() || !file) return;
+  const run = (sh.faceRun = (sh.faceRun || 0) + 1);
+  const alive = () => state.sheet === sh && sh.faceRun === run;
+  sh.facePick = null;
+  if (!faceAllowed().length) { sh.face = { status: "noconsent", faces: [] }; return facePaint(); }
+  sh.face = { status: "load", faces: [] }; facePaint();
+  try {
+    const canvas = await faceImage(file);
+    await faceLoad();
+    if (!alive()) return;
+    sh.face = { status: "scan", faces: [] }; facePaint();
+    await faceRefs();
+    if (!alive()) return;
+    const dets = await faceapi.detectAllFaces(canvas, faceOpts(0.35, 60)).withFaceLandmarks().withFaceDescriptors();
+    if (!alive()) return;
+    const m = faceMatch(dets.map((d) => d.descriptor));
+    const faces = dets.map((d, i) => ({ x: d.detection.box.x, thumb: faceThumb(canvas, d.detection.box), desc: faceRound(d.descriptor), sid: m[i] ? m[i].sid : "", dist: m[i] ? m[i].dist : 1, fixed: false }))
+      .sort((a, b) => a.x - b.x);
+    faces.forEach((f) => { if (f.sid && !sh.tags.includes(f.sid)) sh.tags.push(f.sid); });
+    sh.face = { status: "done", faces };
+  } catch (e) {
+    if (!alive()) return;
+    sh.face = { status: "err", faces: [], msg: (e && e.message) || "" };
+  }
+  facePaint();
+}
+function faceBoxHtml(sh) {
+  const f = sh.face;
+  if (!f) return "";
+  if (f.status === "load") return `<div class="face-msg"><span class="lg-spin" aria-hidden="true"></span><span>Preparando o reconhecimento… Na primeira vez pode levar um minutinho.</span></div>`;
+  if (f.status === "scan") return `<div class="face-msg"><span class="lg-spin" aria-hidden="true"></span><span>Procurando os alunos na foto…</span></div>`;
+  if (f.status === "noconsent") return `<div class="face-msg">${icon("person", "")}<span><b>Reconhecimento facial desligado</b>Para o app reconhecer os alunos na foto, o Professor marca “Reconhecimento facial autorizado” na ficha de cada aluno (Alunos › lápis). Por enquanto, marque os alunos abaixo.</span></div>`;
+  if (f.status === "err") return `<div class="face-msg"><span>Não deu para reconhecer os rostos agora${f.msg ? ` (${esc(f.msg)})` : ""}. Marque os alunos abaixo.</span></div>`;
+  if (!f.faces.length) return `<div class="face-msg"><span>Não achei rostos nesta foto. Marque os alunos abaixo.</span></div>`;
+  const ok = f.faces.filter((x) => x.sid).length;
+  const pick = sh.facePick != null ? f.faces[sh.facePick] : null;
+  const taken = new Set(f.faces.filter((x, i) => x.sid && i !== sh.facePick).map((x) => x.sid));
+  return `<div class="face-head"><b>${f.faces.length} ${f.faces.length === 1 ? "rosto" : "rostos"} na foto</b><span>${ok} ${ok === 1 ? "reconhecido" : "reconhecidos"}</span></div>
+    <div class="face-strip">${f.faces.map((x, i) => {
+      const s = x.sid ? student(x.sid) : null;
+      return `<button type="button" class="face-it ${s ? "ok" : ""} ${sh.facePick === i ? "on" : ""}" data-a="facePick" data-v="${i}" aria-label="${s ? esc(display(s)) + ": corrigir" : "Rosto não reconhecido: dizer quem é"}"><img src="${x.thumb}" alt=""><span>${s ? esc(display(s)) : "Quem é?"}</span></button>`;
+    }).join("")}</div>
+    ${pick ? `<div class="face-pick"><b>Quem é este aluno?</b><div class="chips" style="flex-wrap:wrap">${faceAllowed().filter((s) => !taken.has(s.id)).sort((a, b) => display(a).localeCompare(display(b))).map((s) => `<button type="button" class="chip ${pick.sid === s.id ? "on" : ""}" data-a="faceSet" data-id="${s.id}">${esc(display(s))}</button>`).join("")}<button type="button" class="chip" data-a="faceSet" data-id="">Não é aluno</button></div><p class="muted small" style="margin:10px 0 0">Só aparecem alunos com reconhecimento facial autorizado.</p></div>`
+      : `<p class="muted small" style="margin:8px 0 0">Toque num rosto para corrigir ou dizer quem é. O app aprende para as próximas fotos.</p>`}`;
+}
+/* atualiza só a caixa dos rostos e as marcações, sem redesenhar a janela (não atrapalha quem está digitando a legenda) */
+function facePaint() {
+  const sh = state.sheet;
+  if (!sh || sh.kind !== "post") return;
+  const box = document.getElementById("faceBox");
+  if (box) box.innerHTML = faceBoxHtml(sh);
+  document.querySelectorAll('#sheetForm [data-a="tagStudent"]').forEach((b) => { const on = sh.tags.includes(b.dataset.id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  const n = document.getElementById("tagCount");
+  if (n) n.textContent = `(${sh.tags.length})`;
+}
+/* guarda neste aparelho os rostos confirmados (corrigidos pela equipe ou reconhecidos com folga) */
+function faceLearn(sh) {
+  if (!sh.face || sh.face.status !== "done") return;
+  const st = faceStore(), ok = new Set(faceAllowed().map((s) => s.id));
+  sh.face.faces.forEach((f) => {
+    if (!f.sid || !ok.has(f.sid) || !sh.tags.includes(f.sid) || !(f.fixed || f.dist < FACE_SURE)) return;
+    const e = (st[f.sid] = st[f.sid] || { sig: "", ref: null, got: [] });
+    e.got = (e.got || []).concat([f.desc]).slice(-FACE_KEEP);
+  });
+  faceStoreSave();
+}
+/* presença pela foto: quem foi marcado fica presente na aula escolhida; não mexe em quem já tem P ou A */
+function faceCallDefault() {
+  const t = classesOn(TODAY());
+  if (!t.length) return "";
+  const now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  const past = t.filter((c) => c.time <= hm);
+  return (past.length ? past[past.length - 1] : t[0]).id;
+}
+function faceApplyCall(sh) {
+  if (!canTeach() || !sh.markCall) return 0;
+  const c = classesOn(TODAY()).find((x) => x.id === sh.callClass);
+  if (!c) return 0;
+  const rec = (db.attendance[c.id] = db.attendance[c.id] || {}), roster = new Set(rosterFor(c).map((s) => s.id));
+  let n = 0;
+  sh.tags.forEach((sid) => { if (roster.has(sid) && !rec[sid]) { rec[sid] = "P"; n++; } });
+  if (n) persist();
+  return n;
+}
+const faceCallMsg = (n) => (n ? ` Chamada: ${n} ${n === 1 ? "presença marcada" : "presenças marcadas"}.` : "");
 
 /* Vídeo do Mural: lê duração e tira uma capa (primeiro segundo) */
 function videoInfo(file) {
@@ -4699,6 +4932,22 @@ document.addEventListener("click", (e) => {
       if (i >= 0) tags.splice(i, 1); else tags.push(id);
       render(); break;
     }
+    case "faceCall": if (state.sheet && state.sheet.kind === "post") { state.sheet.markCall = !state.sheet.markCall; render(); } break;
+    case "faceClass": if (state.sheet && state.sheet.kind === "post") { state.sheet.callClass = id; render(); } break;
+    case "facePick":
+      if (state.sheet && state.sheet.face) { const i = Number(v); state.sheet.facePick = state.sheet.facePick === i ? null : i; facePaint(); }
+      break;
+    case "faceSet": {
+      const sh = state.sheet, f = sh && sh.face && sh.facePick != null ? sh.face.faces[sh.facePick] : null;
+      if (!f) break;
+      const novo = id || "";
+      if (f.sid && f.sid !== novo && !sh.face.faces.some((x) => x !== f && x.sid === f.sid)) { const i = sh.tags.indexOf(f.sid); if (i >= 0) sh.tags.splice(i, 1); } // tira a marcação que veio do palpite errado
+      f.sid = novo; f.fixed = !!novo; f.dist = novo ? 0 : 1;
+      if (novo && !sh.tags.includes(novo)) sh.tags.push(novo);
+      sh.facePick = null; facePaint();
+      break;
+    }
+    case "callPhoto": if (canTeach()) openSheet({ kind: "post", photo: "", caption: "", tags: [], markCall: true, callClass: state.callClass }); break;
     case "tagAll": state.sheet.tags = myStudents().filter((s) => s.active).map((s) => s.id); render(); break;
     case "tagNone": state.sheet.tags = []; render(); break;
     case "like": {
@@ -4882,7 +5131,8 @@ document.addEventListener("submit", (e) => {
 
   if (kind === "student") {
     const [pref, belt] = fd.beltSel.split(":");
-    const data = { first: fd.first.trim(), last: fd.last.trim(), nick: fd.nick.trim(), birth: fd.birth, kid: pref === "k", belt, degrees: Number(fd.degrees), lastGrad: fd.lastGrad, joined: fd.joined, kimono: fd.kimono, school: fd.school, social: "", guardian: fd.guardian.trim(), phone: fd.phone.trim() };
+    const data = { first: fd.first.trim(), last: fd.last.trim(), nick: fd.nick.trim(), birth: fd.birth, kid: pref === "k", belt, degrees: Number(fd.degrees), lastGrad: fd.lastGrad, joined: fd.joined, kimono: fd.kimono, school: fd.school, social: "", guardian: fd.guardian.trim(), phone: fd.phone.trim(), faceOk: !!fd.faceOk };
+    if (state.sheet.id && !data.faceOk) faceForget(state.sheet.id); // autorização retirada: apaga a assinatura do rosto deste aparelho
     if (state.sheet.id) { Object.assign(student(state.sheet.id), data); toast("Ficha atualizada."); }
     else { db.students.push({ id: "s" + uid(), email: "", active: true, pid: myPid(), ...data }); toast(`${data.nick || data.first} cadastrado.`); }
     persist(); closeSheet();
@@ -5006,14 +5256,21 @@ document.addEventListener("submit", (e) => {
       });
       return;
     }
+    faceLearn(sh);
     if (CLOUD) {
       state.sheet = null; state.feed = "todos";
-      cloudAct("post_create", { p: { caption, tags: sh.tags, photo: sh.photo || "" } }, sh.photo ? "Publicado no mural!" : "Publicado sem foto.").then(() => go("mural"));
+      cloudAct("post_create", { p: { caption, tags: sh.tags, photo: sh.photo || "" } }, "").then((ok) => {
+        const n = faceApplyCall(sh); // depois de recarregar do servidor, para a presença não ser sobrescrita
+        go("mural");
+        if (ok) toast((sh.photo ? "Publicado no mural!" : "Publicado sem foto.") + faceCallMsg(n));
+        else if (n) toast("A foto não foi publicada, mas a chamada foi feita:" + faceCallMsg(n));
+      });
       return;
     }
     db.posts.push({ id: "n" + uid(), pid: myPid(), by: meKey(), byKind: isStaff() ? "staff" : "student", photo: sh.photo || "", caption, tags: sh.tags, at: new Date().toISOString(), likes: [], comments: [] });
+    const nCall = faceApplyCall(sh);
     persist(); state.sheet = null; state.feed = "todos"; go("mural");
-    toast(sh.photo ? "Publicado no mural!" : "Publicado sem foto. Você pode excluir e postar de novo com a imagem.");
+    toast((sh.photo ? "Publicado no mural!" : "Publicado sem foto. Você pode excluir e postar de novo com a imagem.") + faceCallMsg(nCall));
   }
 
   if (kind === "comments") {

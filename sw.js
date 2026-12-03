@@ -2,7 +2,7 @@
    - Sempre busca a versão mais nova na internet (as atualizações chegam na hora).
    - Sem internet, abre a última versão guardada no aparelho.
    - Supabase, fontes e vídeos vão direto pela rede (não ficam guardados aqui). */
-const CACHE = "dojo-social-v2";
+const CACHE = "dojo-social-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -22,6 +22,11 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   if (/\.(mp4|m4a|mov|webm)$/i.test(url.pathname)) return;
+  /* motor de reconhecimento facial (uns 13 MB, não muda): usa a cópia guardada e só baixa se ainda não tiver */
+  if (url.pathname.includes("/vendor/")) {
+    e.respondWith(caches.open(CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }))));
+    return;
+  }
   e.respondWith(
     fetch(req)
       .then((res) => {
