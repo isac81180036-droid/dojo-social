@@ -4002,7 +4002,7 @@ async function billCall(body) {
   if (!r.ok) throw new Error(j.error || "Não deu para falar com o pagamento. Tente de novo.");
   return j;
 }
-const BILL_LABEL = { cortesia: "Cortesia de 30 dias (sem cobrança)", pendente: "Aguardando cadastro do cartão", teste: "Teste grátis (cartão cadastrado)", ativo: "Assinatura ativa", atrasado: "Pagamento atrasado", cancelado: "Assinatura cancelada" };
+const BILL_LABEL = { cortesia: "Cortesia de 30 dias (sem cobrança)", cortesia_fim: "Sua cortesia terminou. Escolha um plano para continuar", pendente: "Aguardando cadastro do cartão", teste: "Teste grátis (cartão cadastrado)", ativo: "Assinatura ativa", atrasado: "Pagamento atrasado", cancelado: "Assinatura cancelada" };
 var payCard = { num: "", name: "", exp: "", cvv: "", done: false };
 const payClear = () => { payCard = { num: "", name: "", exp: "", cvv: "", done: false }; };
 const dfCount = () => myStudents().filter((s) => s.active).length;
