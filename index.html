@@ -909,6 +909,80 @@
   .faq details p { margin: -4px 0 14px; color: var(--ink-2); line-height: 1.5; font-size: 15px; }
   .help-tipos .chip { background: var(--surface); }
   .help-tipos .chip.on { background: var(--btn); color: var(--btn-ink); }
+  /* Admin global: painel, mapa, academias e chamados */
+  :root { --m0: var(--surface-2); --m1: #EBDDF3; --m2: #D4B6E6; --m3: #B285CE; --m4: #8656AB; --m5: #5A3279; }
+  :root.dark { --m1: #3B2D47; --m2: #57396F; --m3: #7E53A1; --m4: #A97FCA; --m5: #DDC4EE; }
+  .adm .ins-kpis .kpi small { color: var(--muted); }
+  .kpi-btn { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .kpi-btn:hover b, .kpi-btn:focus-visible b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .adm-mapbox { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .adm-mapbox { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: center; } }
+  .brmap { margin: 0; }
+  .brmap svg { width: 100%; height: auto; display: block; max-height: 540px; }
+  .brmap .uf { stroke: var(--surface); stroke-width: 1.2; stroke-linejoin: round; cursor: pointer; outline: none; transition: filter .15s; }
+  .brmap .uf:hover, .brmap .uf:focus-visible { stroke: var(--ink); stroke-width: 1.8; }
+  .brmap .m0, .brleg .m0 { fill: var(--m0); background: var(--m0); }
+  .brmap .m1, .brleg .m1 { fill: var(--m1); background: var(--m1); }
+  .brmap .m2, .brleg .m2 { fill: var(--m2); background: var(--m2); }
+  .brmap .m3, .brleg .m3 { fill: var(--m3); background: var(--m3); }
+  .brmap .m4, .brleg .m4 { fill: var(--m4); background: var(--m4); }
+  .brmap .m5, .brleg .m5 { fill: var(--m5); background: var(--m5); }
+  .brmap .ufl { font-size: 9px; font-weight: 700; fill: var(--faint); text-anchor: middle; pointer-events: none; }
+  .brmap .ufn { pointer-events: none; }
+  .brmap .ufn circle { fill: var(--btn); stroke: var(--surface); stroke-width: 1.5; }
+  .brmap .ufn text { font-size: 10px; font-weight: 800; fill: var(--btn-ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+  .brleg { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin-top: 10px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .brleg span { display: inline-flex; align-items: center; gap: 6px; }
+  .brleg i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .adm-uf { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .adm-uf:last-child { border-bottom: 0; }
+  .adm-uf .sg { width: 36px; height: 36px; border-radius: 11px; background: var(--surface-2); display: grid; place-items: center; font-size: 12px; }
+  .adm-uf .grow { display: grid; gap: 7px; min-width: 0; }
+  .adm-uf .grow b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adm-uf .trk { height: 8px; background: var(--surface-2); border-radius: 0 4px 4px 0; overflow: hidden; }
+  .adm-uf .trk i { display: block; height: 100%; background: var(--m4); border-radius: 0 4px 4px 0; }
+  .adm-uf .num { text-align: right; display: grid; }
+  .adm-uf .num b { font-size: 18px; font-variant-numeric: tabular-nums; }
+  .adm-uf .num small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .adm-warn { margin-top: 12px; width: 100%; display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 16px; border: 0; background: var(--warn-soft); color: var(--warn); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+  .adm-warn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+  .adm-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .adm-top .box.search { flex: 1 1 260px; }
+  .adm-ac { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; flex: none; letter-spacing: .02em; }
+  .adm-row { gap: 12px; }
+  .adm-row .grow b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adm-row .grow { min-width: 0; }
+  .adm-price { text-align: right; display: grid; margin-left: auto; flex: none; }
+  .adm-price b { font-variant-numeric: tabular-nums; font-size: 15px; }
+  .adm-price small { color: var(--muted); font-size: 12px; }
+  @media (max-width: 560px) { .adm-row .pill { display: none; } }
+  .adm-head { display: flex; align-items: center; gap: 14px; margin: -4px 0 16px; }
+  .adm-head > div { flex: 1; display: grid; gap: 2px; }
+  .adm-head b { font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .adm-head b small { font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+  .adm-info { background: var(--surface); border-radius: 20px; padding: 2px 16px; margin-bottom: 22px; }
+  .adm-i { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .adm-i:last-child { border-bottom: 0; }
+  .adm-i span { color: var(--muted); flex: none; }
+  .adm-i b { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+  .adm-i a { color: var(--ink); }
+  .tk-row { align-items: flex-start; gap: 12px; }
+  .tk-row .grow { min-width: 0; }
+  .tk-row .grow b { display: block; font-size: 16px; }
+  .tk-row .grow small { display: block; }
+  .tk-last { color: var(--muted); margin-top: 4px; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tk-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--abs-fill); margin-top: 8px; flex: none; }
+  .tk-dot.off { background: transparent; }
+  .tk-meta { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: -6px 0 16px; }
+  .tk-thread { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .tk-msg { max-width: 86%; background: var(--surface); border-radius: 18px 18px 18px 6px; padding: 10px 14px; align-self: flex-start; }
+  .tk-msg.me { align-self: flex-end; background: var(--lilac-soft); border-radius: 18px 18px 6px 18px; }
+  .tk-msg b { font-size: 12px; color: var(--muted); }
+  .tk-msg p { margin: 4px 0; white-space: pre-wrap; line-height: 1.45; overflow-wrap: anywhere; }
+  .tk-msg small { font-size: 11px; color: var(--muted); }
+  .tk-mine { padding: 0 16px; }
+  .tk-mine .row { font-size: 15px; }
+  .help-fab .tk-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--abs-fill); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; font-style: normal; box-shadow: 0 0 0 2px var(--ground); }
 </style>
 
 <div class="app" id="app"></div>
@@ -1314,6 +1388,7 @@ async function afterAuth() {
   try {
     let r = await rpc("get_data");
     if (!r.member) { const c = await rpc("claim_account"); if (c && c.ok) r = await rpc("get_data"); }
+    if (!r.member && r.admin) { resetSync(); admEnter(r); return true; }
     if (!r.member) {
       resetSync(); state.user = null; db.projects = mapProjects(r.projects); db.staff = extHeads(db.projects, null);
       Object.assign(state, { screen: "tipo", password: "", password2: "", sheet: null });
@@ -1428,6 +1503,7 @@ async function push() {
 
 async function pull() {
   if (!CLOUD || !session || sync.busy || document.hidden) return;
+  if (isAdminOnly()) { admPing(); return; }
   try {
     const v = await rpc("get_version");
     if (!sync.kind || v.v !== sync.version || v.pv !== sync.pv) {
@@ -1592,13 +1668,13 @@ const meKey = () => (isStaff() ? state.user.staffId : state.user.studentId);
 const myStudents = () => db.students.filter((s) => s.pid === myPid());
 
 function navItems() {
+  if (isAdminOnly()) return ADM_NAV.slice();
   if (!isStaff()) return [["inicio", "Início", "home"], ["mural", "Mural", "grid"], ["agenda", "Agenda", "scale"], ["estudos", "Estudos", "school"], ["campeonatos", "Campeonatos", "trophy"]];
   const items = [["inicio", "Início", "home"], ["chamada", "Chamada", "roll"], ["agenda", "Agenda", "scale"], ["mural", "Mural", "grid"], ["alunos", "Alunos", "people"], ["graduacao", "Graduação", "belt"], ["campeonatos", "Campeonatos", "trophy"], ["estudos", "Estudos", "school"], ["funcoes", "Funções", "hand"]];
   if (isMestre()) items.push(["equipe", "Equipe", "staff"]);
   if (isMestre()) { finEnsure(); if (finPaid()) items.splice(5, 0, ["financeiro", "Financeiro", "money"]); }
   if (typeof payCard !== "undefined" && payCard && state.view !== "assinatura" && (payCard.num || payCard.cvv || payCard.done)) payClear();
-  if (isAdmin()) items.splice(1, 0, ["insights", "Insights", "chart"]);
-  if (isAdmin()) items.splice(2, 0, ["leads", "Leads", "people"]);
+  if (isAdmin()) items.splice(1, 0, ...ADM_NAV.slice(0, 3), ["insights", "Insights", "chart"], ["leads", "Leads", "people"]);
   return canTeach() ? items : items.filter(([k]) => k !== "chamada" && k !== "graduacao");
 }
 
@@ -3138,9 +3214,11 @@ views.funcoes = () => {
   </div>`;
 };
 
-const TITLES = { insights: "Insights", inicio: "Início", chamada: "Chamada", mural: "Mural do tatame", alunos: "Alunos", aluno: "Ficha do aluno", agenda: "Agenda e escala", graduacao: "Graduação", campeonatos: "Campeonatos", funcoes: "Funções da equipe", financeiro: "Financeiro", assinatura: "Plano e pagamento", leads: "Leads", estudos: "Estudos", equipe: "Equipe técnica", mais: "Mais" };
+const TITLES = { insights: "Insights", inicio: "Início", chamada: "Chamada", mural: "Mural do tatame", alunos: "Alunos", aluno: "Ficha do aluno", agenda: "Agenda e escala", graduacao: "Graduação", campeonatos: "Campeonatos", funcoes: "Funções da equipe", financeiro: "Financeiro", assinatura: "Plano e pagamento", leads: "Leads", painel: "Painel do Admin", academias: "Academias", chamados: "Chamados", estudos: "Estudos", equipe: "Equipe técnica", mais: "Mais" };
 
 function shell() {
+  if (isAdminOnly() && !ADM_VIEWS.includes(state.view)) state.view = "painel";
+  if (isMestre() && admStale(myTk, 120000)) setTimeout(myTkLoad, 0);
   const gate = dfGate();
   if (gate && state.view !== "assinatura") { state.view = "assinatura"; state.payStep = ""; }
   const items = navItems();
@@ -3159,7 +3237,7 @@ function shell() {
       ${!CLOUD ? `<button class="nav" data-a="reset">${icon("restore", "")}Restaurar exemplos</button>` : ""}
       <button class="nav" data-a="logout">${icon("logout", "")}Sair</button>
     </aside>
-    <main class="main ${state.view === "insights" ? "wide" : ""}">
+    <main class="main ${["insights", "painel", "academias", "chamados"].includes(state.view) ? "wide" : ""}">
       <header class="top">
         <div class="l">${back}</div>
         <h1>${title}</h1>
@@ -3173,7 +3251,7 @@ function shell() {
         return `<button class="tab ${on ? "on" : ""}" data-a="nav" data-view="${k}" aria-current="${on ? "page" : "false"}"><span class="ic">${icon(ic, "")}</span>${l}</button>`;
       }).join("")}
     </nav>
-    ${isMestre() ? `<button class="help-fab" data-a="help" aria-label="Ajuda: dúvidas e sugestões"><span class="q" aria-hidden="true">?</span>Ajuda</button>` : ""}
+    ${isMestre() ? `<button class="help-fab" data-a="help" aria-label="Ajuda: dúvidas, sugestões e chamados"><span class="q" aria-hidden="true">?</span>Ajuda${myTkUnread() ? `<i class="tk-badge" aria-label="${myTkUnread()} resposta nova">${myTkUnread()}</i>` : ""}</button>` : ""}
   </div>`;
 }
 
@@ -3197,6 +3275,7 @@ const AJUDA_FAQ = [
   ["Como posto foto ou vídeo do treino no Mural?", "Abra a aba <b>Mural</b> e toque em <b>Como foi o treino hoje?</b>. Escolha a foto ou o vídeo, escreva uma legenda e marque os alunos que estavam no tatame. Os pais e responsáveis veem a postagem pelo app."],
   ["O que cada pessoa da equipe pode fazer?", "Veja em <b>Mais › Funções</b>. Em resumo: o <b>Professor</b> cuida de tudo; o <b>Instrutor</b> faz chamada, FO e monta a grade; o <b>Monitor</b> ajuda nas aulas, se voluntaria na escala e posta no Mural."],
   ["Como instalo o app no celular?", "<b>iPhone:</b> abra o link no Safari, toque em <b>Compartilhar</b> (quadrado com seta) e em <b>Adicionar à Tela de Início</b>. <b>Android:</b> abra no Chrome, toque nos três pontinhos e em <b>Instalar app</b>."],
+  ["Como falo com o suporte?", "Toque em <b>Ajuda</b>, escolha o tipo (dúvida, sugestão, algo deu errado ou plano e pagamento), escreva e toque em <b>Enviar mensagem</b>. Isso abre um chamado. A resposta aparece aqui mesmo, em <b>Meus chamados</b>, e o botão Ajuda ganha um aviso vermelho quando chega resposta nova."],
   ["Os dados dos alunos estão seguros?", "Sim. Cada pessoa entra com e-mail e senha, e só vê o que é da própria academia. Os vídeos do Mural ficam guardados de forma privada e só abrem para quem está logado."],
 ];
 
@@ -3307,17 +3386,18 @@ const sheets = {
   /* Pop-up: quem já tinha cadastro e ainda não criou senha (aparece ao tentar entrar) */
   ajuda: () => {
     const sh = state.sheet;
-    const tipos = [["duvida", "Dúvida"], ["sugestao", "Sugestão"], ["problema", "Algo deu errado"]];
+    const tipos = [["duvida", "Dúvida"], ["sugestao", "Sugestão"], ["problema", "Algo deu errado"], ["financeiro", "Plano e pagamento"]];
     return `<form id="sheetForm" data-kind="ajuda">
       ${sheetHead("Central de ajuda")}
       <p class="muted" style="margin:-8px 0 18px;line-height:1.5">Respostas rápidas para o dia a dia da academia. Não achou? Mande sua dúvida ou sugestão logo abaixo.</p>
       <h3 class="help-h">Dúvidas frequentes</h3>
       <div class="faq">${AJUDA_FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
-      <h3 class="help-h">Fale com a gente</h3>
+      ${ajudaChamados()}
+      <h3 class="help-h">Abrir um chamado</h3>
       <div class="chips help-tipos" style="flex-wrap:wrap;margin-bottom:14px" role="group" aria-label="Tipo de mensagem">${tipos.map(([k, l]) => `<button type="button" class="chip ${sh.tipo === k ? "on" : ""}" data-a="ajudaTipo" data-v="${k}" aria-pressed="${sh.tipo === k}">${l}</button>`).join("")}</div>
       <div class="notebox"><textarea id="ajudaMsg" name="msg" maxlength="1500" rows="4" aria-label="Sua mensagem" placeholder="Escreva aqui. Ex.: Como faço para mudar o horário de uma aula?" required>${esc(sh.msg || "")}</textarea></div>
       <button class="btn" type="submit" style="margin-top:16px">${icon("send")}Enviar mensagem</button>
-      <p class="small muted" style="text-align:center;margin:10px 0 0;line-height:1.5">Abre o seu e-mail com a mensagem pronta para <b style="color:var(--ink)">isac81180036@gmail.com</b>. A resposta chega no seu e-mail.</p>
+      ${myTk.err === "setup" ? `<p class="small muted" style="text-align:center;margin:10px 0 0;line-height:1.5">Abre o seu e-mail com a mensagem pronta para <b style="color:var(--ink)">isac81180036@gmail.com</b>. A resposta chega no seu e-mail.</p>` : `<p class="small muted" style="text-align:center;margin:10px 0 0;line-height:1.5">Sua mensagem vira um chamado para o suporte do Dojo Fácil. A resposta aparece aqui, em <b style="color:var(--ink)">Meus chamados</b>, e o botão Ajuda mostra um aviso.</p>`}
     </form>`;
   },
 
@@ -4357,6 +4437,436 @@ function leadClick(a, id, v) {
 }
 document.addEventListener("change", (e) => { const t = e.target; if (t.classList && t.classList.contains("lead-st")) leadSet(t.dataset.lead, t.value); });
 
+/* ================= ADMIN GLOBAL: painel, mapa, academias, mensalidades e chamados =================
+   Só o e-mail que está em app_admins (supabase/09_admin.sql). Se o Admin não faz parte de nenhuma academia,
+   entra num modo só de administração (state.user.role = "admin"). Sem servidor (modo demonstração),
+   os mesmos dados ficam neste navegador (db.admAcad e db.tickets). */
+const isAdminOnly = () => !!(state.user && state.user.role === "admin");
+const ADM_NAV = [["painel", "Painel", "chart"], ["academias", "Academias", "staff"], ["chamados", "Chamados", "chat"], ["leads", "Leads", "people"]];
+const ADM_VIEWS = ["painel", "academias", "chamados", "leads", "mais"];
+const UFS = { AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul", MG: "Minas Gerais", PA: "Pará", PB: "Paraíba", PR: "Paraná", PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins" };
+/* contorno dos estados (IBGE, simplificado) e o centro de cada um, em coordenadas do desenho 473 × 486 */
+const BR_MAP = {"AC":"M6 156L17 162L45 168L65 179L90 190L85 194L78 197L77 200L73 199L71 203L67 205L65 205L64 203L56 202L50 202L46 204L43 203L42 203L42 189L43 184L35 191L23 191L23 188L22 188L21 185L11 184L14 178L10 174L10 172L7 170L6 166L4 165L5 163L1 161L2 158L5 158L4 156Z","AL":"M465 176L468 177L468 178L454 197L452 196L451 194L447 193L446 191L437 186L431 183L437 177L438 178L440 178L447 183L448 182L451 183L456 181L455 180L458 178L465 176Z","AM":"M82 42L84 45L84 52L87 52L94 58L96 58L102 54L104 56L103 59L106 55L107 56L108 53L109 53L112 51L113 52L117 48L117 50L120 47L122 42L126 42L129 40L132 40L133 42L137 43L136 47L140 55L139 61L143 71L142 75L139 76L145 81L147 84L150 85L152 87L150 84L151 79L152 75L155 73L159 74L162 78L166 76L165 73L169 64L183 64L183 71L190 81L192 82L194 81L194 84L201 88L204 88L205 91L209 92L209 94L210 94L217 92L212 97L213 97L191 147L188 150L192 158L189 164L190 168L189 172L188 175L190 175L189 176L151 176L149 175L146 177L144 176L143 173L142 174L141 171L139 171L135 166L126 166L124 170L122 170L122 173L120 175L120 178L111 178L108 184L107 182L104 182L104 184L102 184L100 186L98 184L93 184L91 186L88 189L65 179L45 168L17 162L4 155L5 151L12 148L10 142L14 137L15 130L27 123L38 121L41 118L45 118L47 121L48 120L49 121L50 120L57 81L54 76L54 73L49 69L49 60L56 58L57 59L60 59L58 54L51 53L51 46L55 45L72 45L70 44L71 43L74 44L81 39L81 42Z","AP":"M276 17L277 19L278 29L282 40L285 40L287 45L291 46L291 52L289 58L285 59L282 65L275 68L270 77L270 80L268 81L266 81L265 82L261 80L261 78L259 78L260 74L258 74L258 71L255 69L253 65L252 62L253 58L249 55L249 52L247 52L246 49L241 49L238 45L233 45L233 40L231 37L234 37L234 38L237 40L242 39L245 37L247 39L250 38L251 39L251 40L255 40L259 36L262 28L270 17L271 12L276 17Z","BA":"M419 173L420 175L425 176L426 178L428 176L429 179L431 179L432 184L434 185L434 190L436 191L438 195L436 196L437 200L434 200L432 200L432 202L435 206L435 208L437 210L440 210L442 209L434 224L430 228L428 228L427 227L423 232L424 236L422 237L423 240L422 249L424 264L420 280L421 286L415 291L414 294L408 290L408 287L403 283L404 276L407 277L407 272L408 273L412 267L408 263L404 263L400 261L394 262L394 259L389 254L385 255L372 249L368 251L364 249L365 245L360 243L355 245L349 250L337 256L339 253L337 251L338 246L339 245L335 242L335 237L336 235L335 233L338 232L334 232L334 229L337 227L334 228L335 223L336 222L335 222L334 220L333 216L336 215L334 214L334 211L337 211L332 210L331 207L335 202L336 199L340 196L341 193L343 192L345 196L345 199L347 201L351 202L355 199L358 198L361 199L366 191L366 189L365 188L364 185L368 182L371 184L375 184L377 186L383 182L388 182L394 175L397 175L402 181L401 184L403 185L406 183L407 179L411 179L412 176L414 176L414 174L419 173Z","CE":"M410 102L419 107L426 113L429 113L434 120L443 127L439 128L432 141L429 142L427 145L427 146L428 146L426 150L427 151L425 153L426 156L428 157L426 161L421 164L418 160L414 158L407 159L404 159L406 151L402 150L401 148L399 142L399 131L395 127L397 117L395 117L395 113L394 113L395 110L393 109L395 105L395 103L404 101L410 102Z","ES":"M402 325L399 331L390 329L390 326L388 324L388 319L389 318L394 317L395 314L396 314L396 311L399 308L398 302L395 300L399 300L398 298L398 296L396 296L398 292L401 292L400 290L402 290L404 289L406 289L414 294L414 308L409 314L405 323L402 325Z","GO":"M288 221L286 226L298 232L298 229L301 226L302 228L304 226L307 229L307 232L308 230L309 232L312 230L312 232L313 231L316 232L318 234L318 229L321 232L329 228L333 228L333 226L334 228L337 227L335 228L334 231L335 232L338 232L335 233L336 235L335 238L335 242L339 245L338 246L337 252L335 252L332 249L332 254L327 254L327 256L328 257L327 260L328 264L322 266L322 260L321 259L312 259L311 263L311 266L322 266L321 272L323 274L325 278L320 283L323 285L322 288L323 291L315 296L311 294L304 295L303 294L300 295L297 298L296 296L293 298L290 298L286 299L284 304L280 306L280 309L277 306L262 300L261 299L255 298L254 297L257 294L253 294L253 290L251 285L253 277L258 272L258 269L259 269L260 267L262 266L263 264L267 263L270 255L277 252L278 244L280 242L279 237L283 232L284 225L288 221Z","MA":"M326 178L328 171L332 170L332 167L331 165L326 167L320 159L319 159L320 157L317 156L320 153L322 145L320 135L316 134L315 132L310 131L305 133L317 124L319 123L322 117L325 115L326 111L331 102L330 100L333 98L333 95L335 94L335 91L334 89L336 88L336 82L338 80L339 82L340 80L340 83L342 81L341 84L343 83L344 84L345 83L344 86L346 83L346 88L346 87L348 85L349 86L349 84L349 86L352 85L351 87L352 86L353 88L354 86L354 87L353 88L354 89L352 89L355 89L354 90L356 90L355 90L356 91L358 98L362 97L361 98L363 98L362 99L367 94L368 96L372 96L380 101L388 101L389 104L387 106L385 107L384 110L380 110L374 119L376 123L375 126L377 131L376 133L373 137L373 142L376 146L375 150L369 152L366 150L362 151L358 155L354 159L352 158L345 162L341 174L338 178L341 185L339 194L334 193L332 189L330 188L331 185L329 184L328 180L325 179L326 179Z","MG":"M360 244L365 245L364 249L368 251L372 249L385 255L389 254L394 259L394 262L402 261L404 263L408 263L412 267L408 273L407 272L407 277L405 276L403 279L403 283L408 287L408 290L404 289L402 290L400 290L401 292L398 292L396 294L396 296L398 296L398 298L399 300L395 301L398 302L399 308L396 311L396 314L395 314L394 317L389 318L388 319L389 323L387 327L384 327L385 328L382 335L383 336L373 341L371 340L365 341L345 348L342 347L341 350L334 351L334 349L332 348L333 346L329 344L331 341L329 341L331 340L330 338L332 333L330 332L326 333L323 326L325 323L323 321L323 317L320 315L318 316L316 315L315 316L314 315L313 317L311 315L311 317L304 317L303 320L302 317L299 319L299 314L290 314L284 312L278 316L277 312L278 309L280 309L280 306L284 304L286 299L290 298L293 298L296 296L297 298L300 295L303 294L304 295L311 294L315 296L323 291L322 288L323 285L320 284L320 283L325 278L321 271L322 266L328 264L327 260L328 257L327 256L327 254L332 254L332 249L335 252L338 252L337 256L349 250L355 245L360 243Z","MS":"M243 289L253 291L252 291L253 294L257 294L254 297L255 298L260 298L266 302L277 306L279 310L277 312L277 318L274 319L271 323L270 327L267 329L268 332L265 334L265 336L260 342L247 352L245 356L242 358L241 364L238 365L234 362L229 364L225 364L222 350L222 348L220 343L215 343L213 341L208 344L194 341L196 327L195 326L195 325L194 325L195 324L194 324L194 320L192 317L195 315L192 312L196 303L197 303L197 301L199 293L200 293L196 285L197 285L198 287L200 289L205 287L209 282L212 282L216 280L228 286L235 284L238 286L241 285L245 281L245 286L243 287L242 289L243 289Z","MT":"M165 232L169 227L169 223L172 220L168 214L168 211L171 208L170 205L165 205L164 203L151 203L152 196L150 193L152 189L151 187L152 186L150 182L151 182L152 178L151 176L189 176L190 175L188 175L190 168L189 164L192 158L198 169L199 176L203 178L205 181L208 182L209 184L287 189L283 199L281 209L283 221L281 223L284 227L283 232L279 237L280 242L278 244L277 252L271 254L267 263L263 264L262 266L258 269L258 272L254 276L251 281L251 286L253 291L242 289L244 286L245 286L245 281L241 285L238 286L235 284L228 286L216 280L212 282L209 282L205 287L200 289L198 287L197 284L193 284L189 280L188 274L190 269L168 269L167 259L163 254L167 254L166 248L164 243L165 240L164 238L161 237L165 234L165 232Z","PA":"M327 76L327 78L328 76L329 78L330 77L330 79L333 78L332 79L333 80L333 79L334 80L336 78L335 81L336 79L336 81L337 80L336 88L334 89L336 90L335 94L333 95L333 98L330 100L331 102L326 111L325 115L322 117L319 123L317 124L305 133L309 134L312 136L310 138L311 141L309 144L309 146L307 147L306 150L299 153L300 157L297 160L300 164L299 169L295 177L290 182L287 189L209 184L208 182L205 181L203 178L199 176L198 169L188 151L206 114L213 97L212 97L217 92L213 94L209 94L209 92L205 91L204 88L197 86L194 84L194 81L192 82L190 81L188 78L185 75L185 72L183 71L183 52L188 51L188 49L189 49L190 47L194 48L194 46L199 46L202 42L203 43L204 42L208 44L212 43L218 44L219 42L216 39L218 36L221 37L225 37L226 36L230 35L233 40L233 45L238 45L241 49L246 49L247 52L249 52L249 55L253 58L252 62L255 69L258 71L258 74L260 74L259 78L261 78L261 80L265 82L269 80L270 77L275 68L282 65L285 60L288 58L289 60L289 63L294 62L297 67L303 70L309 70L308 73L314 76L315 74L316 75L318 74L319 76L320 74L320 76L321 74L324 75L324 77L325 75L325 77L327 76Z","PB":"M444 142L444 143L442 146L441 150L443 150L444 152L448 150L450 154L452 151L452 149L453 149L452 147L454 145L455 145L455 147L459 147L463 147L468 148L471 147L473 156L473 161L469 159L465 159L464 162L458 164L453 164L453 165L451 166L451 168L446 170L444 168L444 166L442 166L445 163L444 161L447 160L444 157L440 158L437 162L433 164L431 164L430 162L427 163L426 161L428 157L425 154L427 151L426 150L428 146L427 146L429 145L428 146L433 148L437 145L437 144L444 142Z","PE":"M444 158L447 160L444 161L445 163L442 166L444 166L444 168L446 170L451 168L451 166L453 165L453 164L458 164L464 162L465 159L469 159L472 160L472 166L469 177L465 176L461 178L460 177L457 178L455 180L456 181L451 183L448 182L447 183L440 178L438 178L437 177L431 183L431 179L429 179L429 177L427 176L427 178L425 176L420 175L418 173L414 174L414 176L412 176L411 179L407 179L406 183L401 184L402 181L397 175L394 175L403 168L404 165L402 163L402 159L414 158L418 160L421 164L426 161L427 163L430 162L431 164L433 164L437 162L440 158L444 157Z","PI":"M389 102L395 104L393 109L395 110L394 113L395 113L395 117L397 117L397 119L395 127L399 131L399 142L401 149L406 151L404 159L402 160L402 163L404 164L403 168L394 175L388 182L383 182L377 186L375 184L371 184L368 182L364 185L365 188L366 189L366 191L361 199L358 198L355 199L351 202L347 201L345 199L345 196L343 192L341 194L339 194L341 185L338 178L341 174L344 163L346 161L352 158L354 159L358 155L362 151L366 150L369 152L375 150L376 146L373 142L373 137L376 133L377 131L375 126L376 123L374 119L380 110L384 110L388 104L388 101L389 102Z","PR":"M265 346L271 348L275 348L279 350L281 352L290 351L291 353L294 354L295 357L295 363L300 369L298 373L307 373L308 374L307 378L311 377L312 379L314 380L309 385L307 389L300 389L295 392L291 389L287 390L286 391L283 389L281 392L277 392L275 393L275 397L273 398L272 397L267 397L264 395L246 392L244 389L243 385L241 385L241 383L237 386L235 384L239 369L238 366L241 364L242 358L245 357L247 351L254 347L263 348L265 346Z","RJ":"M356 356L353 357L352 355L353 352L359 350L360 348L358 347L355 347L353 345L365 341L371 340L373 341L383 336L382 335L385 328L384 327L387 327L388 324L390 326L390 329L399 331L397 334L398 340L390 343L387 346L386 349L388 349L386 352L374 352L373 351L374 349L373 348L371 350L372 352L368 353L366 353L367 353L364 351L360 353L357 351L354 353L354 355L356 356Z","RN":"M445 128L447 128L450 130L459 129L465 131L467 135L471 147L468 148L463 147L459 147L455 147L455 145L454 145L452 147L453 149L452 149L452 151L450 154L448 150L444 152L443 150L441 150L441 148L444 143L444 142L437 144L437 145L433 148L427 145L429 142L431 142L433 140L439 128L443 127L444 128Z","RO":"M92 189L88 189L91 186L93 184L98 184L100 186L102 184L104 184L104 182L107 182L108 184L111 178L120 178L120 175L122 173L122 170L124 170L126 166L137 167L139 171L141 171L142 174L143 173L144 176L147 177L149 175L152 178L151 182L150 182L152 186L151 187L152 189L150 193L152 196L151 203L164 203L165 205L170 205L171 208L168 211L168 214L172 220L169 223L169 227L166 229L165 234L161 237L157 234L148 235L144 230L141 230L138 228L136 228L132 223L130 224L124 221L122 222L117 221L115 219L109 216L108 212L106 212L107 210L106 209L105 205L106 203L104 197L106 194L105 187L104 187L103 189L100 188L92 189Z","RR":"M171 28L170 34L171 38L173 39L173 44L174 44L173 45L175 46L179 50L183 51L183 64L169 64L165 73L166 76L162 78L159 74L155 73L152 75L151 79L150 84L152 87L150 85L147 84L145 81L139 76L142 75L143 71L139 61L140 53L136 47L137 43L129 40L129 37L125 37L121 36L122 33L119 28L119 23L116 20L112 14L115 16L120 16L122 19L125 19L125 17L128 19L128 18L131 18L131 19L134 22L136 21L137 21L137 17L139 17L140 15L144 16L146 15L146 16L148 14L151 14L151 12L154 12L154 11L158 11L159 8L163 6L161 2L164 3L167 2L170 5L168 11L174 13L173 15L175 18L171 23L172 25L171 28Z","RS":"M265 458L263 462L265 464L265 466L262 468L258 478L249 485L247 484L248 483L249 478L251 477L252 474L254 473L255 475L257 474L259 470L258 468L258 466L256 467L257 469L253 472L249 471L246 469L245 465L241 463L235 457L227 455L223 449L218 452L218 449L208 440L205 440L203 443L199 442L198 441L206 434L211 428L213 427L214 424L219 420L219 419L221 419L221 417L227 412L229 412L229 411L231 411L232 408L234 409L235 407L238 407L240 405L241 405L243 403L246 404L249 403L250 404L254 403L254 404L264 405L267 408L270 408L277 412L282 419L288 420L288 419L293 420L294 422L291 423L291 428L288 430L290 431L289 430L291 429L293 431L281 453L265 466L266 463L265 462L268 462L272 458L273 459L273 457L275 457L276 452L278 452L278 450L282 448L281 444L282 443L283 445L283 441L279 443L279 444L275 441L274 439L274 443L277 444L275 445L274 448L273 447L273 450L272 450L273 452L271 453L271 455L267 455L265 458Z","SC":"M245 396L246 392L250 392L253 394L257 394L267 397L272 397L273 398L275 397L275 393L277 392L281 392L283 389L286 391L287 390L291 389L295 392L300 389L306 389L308 392L306 398L307 399L307 403L308 404L307 405L308 406L306 408L307 413L304 422L298 425L293 431L290 429L289 430L289 431L288 429L290 428L291 423L294 422L293 420L288 419L288 420L282 419L277 412L270 408L267 408L264 405L254 404L254 403L250 404L249 403L248 404L244 404L246 401L245 396ZM309 407L308 411L307 412L307 411L307 407L309 407Z","SE":"M435 185L446 191L447 193L451 194L452 196L454 197L448 200L442 209L438 210L435 208L435 206L431 202L432 200L434 200L437 200L436 196L438 195L436 191L434 190L434 185Z","SP":"M336 363L336 364L333 364L327 368L316 377L313 381L314 380L312 379L311 377L310 378L309 377L308 378L307 378L308 374L307 373L298 373L300 369L295 363L295 357L294 354L291 353L290 351L281 352L279 350L275 348L269 348L265 346L263 348L259 347L254 347L253 348L254 346L260 342L265 336L265 334L267 333L267 329L270 327L271 323L274 319L284 312L290 314L299 314L299 319L302 317L303 320L304 317L311 317L311 315L313 317L314 315L315 316L316 315L318 316L320 315L323 317L323 321L325 323L323 326L326 333L330 332L332 333L330 338L331 340L329 341L331 341L329 344L333 346L332 348L334 349L334 351L341 350L342 347L345 348L352 345L355 347L360 347L359 350L353 352L351 355L353 357L351 356L349 359L345 360L345 362L340 362L336 363ZM346 364L345 363L346 361L347 362L347 364L346 363Z","TO":"M326 178L325 179L327 179L329 184L331 185L330 188L332 189L334 193L341 194L342 193L340 196L336 199L335 202L331 207L332 210L337 211L334 211L334 214L336 215L333 216L334 220L335 222L336 222L335 223L334 228L337 227L334 228L333 226L333 228L329 228L321 232L318 229L318 234L316 232L313 231L312 232L312 230L309 232L308 230L307 232L307 229L304 226L302 228L301 226L299 227L298 232L286 226L288 221L286 223L284 226L282 226L281 223L283 221L281 213L282 211L281 209L283 199L290 182L299 171L300 164L297 160L300 157L299 153L306 150L308 146L309 146L309 144L311 141L310 138L312 137L309 134L305 133L310 131L315 132L316 134L320 135L322 145L320 153L317 156L320 157L319 159L320 159L326 167L331 165L332 167L332 170L328 171L326 178Z","DF":"M322 266L311 266L312 259L321 259L322 260L322 266Z"};
+const BR_C = {"AC":[44,182],"AL":[451,185],"AM":[113,119],"AP":[266,49],"BA":[390,222],"CE":[415,130],"ES":[402,310],"GO":[294,266],"MA":[347,130],"MG":[354,296],"MS":[232,319],"MT":[219,228],"PA":[253,116],"PB":[448,155],"PE":[434,170],"PI":[375,159],"PR":[271,372],"RJ":[378,342],"RN":[450,139],"RO":[135,202],"RR":[153,41],"RS":[250,435],"SC":[284,405],"SE":[441,198],"SP":[305,343],"TO":[310,193],"DF":[316,263]};
+const ADM_ST = { ativo: ["Ativa", "pos"], plano: ["Plano escolhido", "pos"], atrasado: ["Atrasada", "warn"], teste: ["Em teste", "blue"], cortesia: ["Cortesia", "blue"], isento: ["Isenta", ""], cancelado: ["Cancelada", "neg"], sem: ["Sem plano", ""] };
+const ADM_PAYING = ["ativo", "plano", "atrasado"];          /* entram na receita do mês */
+const ADM_SUBS = ["ativo", "plano", "atrasado", "teste"];  /* contam como assinantes no mapa */
+const TK_KIND = { duvida: "Dúvida", sugestao: "Sugestão", problema: "Algo deu errado", financeiro: "Plano e pagamento" };
+const TK_ST = { aberto: ["Aberto", "warn"], respondido: ["Respondido", "pos"], fechado: ["Fechado", ""] };
+const noAcc = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const brlIn = (c) => (c === null || c === undefined || c === "" ? "" : (Number(c) / 100).toFixed(2).replace(".", ","));
+const brlParse = (v) => { const t = String(v || "").replace(/[^\d,.]/g, ""); if (!t) return ""; const n = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t); return isFinite(n) ? Math.round(n * 100) : ""; };
+
+/* UF: a anotada pelo Admin; senão, a do fim da cidade ("Macapá · AP", "Macapá - AP", "Macapá/AP", "Macapá, Amapá") */
+function admUfOf(a) {
+  if (a.adm && a.adm.uf) return a.adm.uf;
+  const c = String(a.city || "").trim();
+  const m = /(?:^|[\s·\-\/,(])([A-Za-z]{2})\)?\s*$/.exec(c);
+  if (m && UFS[m[1].toUpperCase()]) return m[1].toUpperCase();
+  const n = noAcc(c);
+  return Object.keys(UFS).sort((x, y) => UFS[y].length - UFS[x].length).find((k) => n.endsWith(noAcc(UFS[k]))) || "";
+}
+function admStOf(a) {
+  if (a.adm && a.adm.status) return a.adm.status;
+  const b = a.bill && String(a.bill.status || "");
+  if (b && ADM_ST[b]) return b;
+  return a.df ? "plano" : "sem";
+}
+const admPlanById = (id) => DF_PLANOS.find((p) => p.id === id) || null;
+function admPlanOf(a) {
+  const id = (a.adm && a.adm.plan) || (a.bill && (a.bill.plano || a.bill.plan)) || (a.df && a.df.plan);
+  return admPlanById(id) || null;
+}
+/* mensalidade que a academia paga pelo Dojo Fácil (centavos) e de onde veio o valor */
+function admPriceOf(a) {
+  if (a.adm && a.adm.price !== null && a.adm.price !== undefined && a.adm.price !== "") return { v: Number(a.adm.price), src: "anotada por você" };
+  const b = a.bill || {}, bv = Number(b.valor ?? b.value);
+  if (isFinite(bv) && bv > 0) return { v: Math.round(bv * 100), src: "cobrança do Asaas" };
+  if (a.df && Number(a.df.price) > 0) return { v: Number(a.df.price), src: "plano escolhido no app" };
+  const p = admPlanOf(a);
+  if (p) return { v: p.preco, src: "preço do plano" };
+  const r = dfRecommended(Number(a.students) || 0);
+  return { v: r.preco, src: `indicado para ${Number(a.students) || 0} alunos`, guess: true };
+}
+const admRow = (a) => { const st = admStOf(a); return { a, uf: admUfOf(a), st, plan: admPlanOf(a) || dfRecommended(Number(a.students) || 0), price: admPriceOf(a), pays: ADM_PAYING.includes(st), sub: ADM_SUBS.includes(st) }; };
+const admPill = (st) => { const [l, c] = ADM_ST[st] || [st, ""]; return `<span class="pill ${c}">${esc(l)}</span>`; };
+const admInitials = (n) => String(n || "?").split(/\s+/).filter((w) => w.length > 2 || /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+const admBadge = (a) => `<span class="adm-ac" style="background:${esc(a.color || "#2B5CE6")}" aria-hidden="true">${esc(admInitials(a.name))}</span>`;
+
+/* ---------- dados (servidor ou, sem servidor, este navegador) ---------- */
+var adm = { list: null, busy: false, err: "", at: 0 };
+var tks = { list: null, busy: false, err: "", at: 0 };   /* todos os chamados (Admin) */
+var myTk = { list: null, busy: false, err: "", at: 0 };  /* chamados de quem está logado */
+function admLocal(fn, a = {}) {
+  db.admAcad = db.admAcad || {}; db.tickets = db.tickets || [];
+  const now = new Date().toISOString(), me = state.user || {};
+  const tk = (id) => db.tickets.find((t) => String(t.id) === String(id));
+  const copy = (x) => JSON.parse(JSON.stringify(x));
+  const save = (r) => { persist(); return copy(r); };
+  switch (fn) {
+    case "admin_academies": return db.projects.map((p) => {
+      const h = db.staff.find((t) => t.pid === p.id && t.role === "mestre"), st = db.students.filter((s) => s.pid === p.id);
+      return { id: p.id, name: p.name, city: p.city, color: p.color, updated_at: now, head: h ? { name: h.name, email: h.email || "", phone: h.phone || "", belt: h.belt } : null, head_linked: true,
+        students: st.filter((s) => s.active).length, students_all: st.length, staff: db.staff.filter((t) => t.pid === p.id && !t.ext).length, accounts: 0, df: null, adm: db.admAcad[p.id] || null, bill: null };
+    });
+    case "admin_academy_set": db.admAcad[a.p_project] = Object.assign({}, a.p, { price: a.p.price === "" ? null : Number(a.p.price) }); persist(); return null;
+    case "admin_create_academy": {
+      const p = a.p, nm = String(p.name || "").trim();
+      if (nm.length < 3) throw new Error("Digite o nome da academia.");
+      if (db.projects.some((x) => noAcc(x.name) === noAcc(nm))) throw new Error("Já existe uma academia com esse nome.");
+      const id = "p" + uid(), tid = "t" + uid();
+      db.projects.push({ id, name: nm, city: (p.city ? p.city + " · " : "") + p.uf, color: p.color || "#2B5CE6", head: null, count: 0 });
+      db.staff.push({ id: tid, pid: id, role: "mestre", name: p.head_name, email: p.head_email, phone: p.head_phone, belt: "preta", degrees: 0 });
+      db.admAcad[id] = { uf: p.uf, status: p.status || null, price: p.price === "" ? null : Number(p.price), plan: p.plan || null, note: p.note || null };
+      persist(); return { ok: true, project_id: id };
+    }
+    case "ticket_create": {
+      const pr = project(myPid());
+      const t = { id: Date.now(), user: me.name, project_id: myPid(), email: "", name: me.name || "", academy: pr.name || "", kind: a.p_kind, subject: a.p_subject || String(a.p_body).slice(0, 80), status: "aberto", unread_admin: true, unread_user: false, created_at: now, updated_at: now, msgs: [{ id: 1, admin: false, author: me.name || "", body: a.p_body, at: now }] };
+      db.tickets.unshift(t); return save(t);
+    }
+    case "ticket_mine": return copy(db.tickets.filter((t) => t.user === me.name));
+    case "ticket_reply": { const t = tk(a.p_id); t.msgs.push({ id: Date.now(), admin: false, author: t.name, body: a.p_body, at: now }); Object.assign(t, { status: "aberto", unread_admin: true, unread_user: false, updated_at: now }); return save(t); }
+    case "ticket_seen": { const t = tk(a.p_id); if (t) t.unread_user = false; persist(); return null; }
+    case "admin_tickets": return copy(db.tickets);
+    case "admin_ticket_reply": { const t = tk(a.p_id); t.msgs.push({ id: Date.now(), admin: true, author: "Suporte Dojo Fácil", body: a.p_body, at: now }); Object.assign(t, { status: "respondido", unread_admin: false, unread_user: true, updated_at: now }); return save(t); }
+    case "admin_ticket_set": { const t = tk(a.p_id); if (a.p_status === "lido") t.unread_admin = false; else Object.assign(t, { status: a.p_status, unread_admin: false, updated_at: now }); return save(t); }
+  }
+  return null;
+}
+const admRpc = (fn, args = {}) => (CLOUD ? rpc(fn, args) : new Promise((ok, no) => { try { ok(admLocal(fn, args)); } catch (e) { no(e); } }));
+function admLoader(o, fn) {
+  return async () => {
+    if (o.busy) return;
+    o.busy = true;
+    try { o.list = (await admRpc(fn)) || []; o.err = ""; o.at = Date.now(); }
+    catch (e) { o.err = new RegExp(fn + "|schema cache|Could not find", "i").test(e.message || "") ? "setup" : "net"; }
+    o.busy = false; safeRender();
+  };
+}
+const admLoad = admLoader(adm, "admin_academies");
+const tkLoad = admLoader(tks, "admin_tickets");
+const myTkLoad = admLoader(myTk, "ticket_mine");
+const admStale = (o, ms = 60000) => !o.busy && o.err !== "setup" && (!o.list || Date.now() - o.at > ms);
+/* devolve uma tela de espera/erro enquanto os dados não chegam (ou "" quando já dá para mostrar) */
+function admWait(o, load, what) {
+  if (admStale(o)) setTimeout(load, 0);
+  const again = `<button class="btn sm" data-a="admReload">${icon("restore")}Atualizar</button>`;
+  if (o.err === "setup") return `<div class="panel">${empty("Falta ativar o painel", "Rode o arquivo <b>09_admin.sql</b> no Supabase (SQL Editor › New query › colar › Run) e toque em Atualizar.", again)}</div>`;
+  if (!o.list) return `<div class="panel">${empty(o.err ? "Sem conexão" : `Carregando ${what}…`, o.err ? "Confira a internet e toque em Atualizar." : "Um instante.", o.err ? again : "")}</div>`;
+  return "";
+}
+/* Admin sem academia: confere de vez em quando se o acesso de Admin continua valendo */
+async function admPing() {
+  if (Date.now() - (admPing.at || 0) < 120000) return;
+  admPing.at = Date.now();
+  try { const r = await rpc("get_data"); if (!r.admin) forceLogout("Este e-mail não é mais Admin global."); }
+  catch (e) { if (e.status === 401) forceLogout("Sua sessão expirou. Entre de novo."); }
+}
+function admEnter(r) {
+  db = EMPTY_DB(); db.projects = mapProjects(r.projects); db.staff = extHeads(db.projects, null);
+  state.user = { role: "admin", admin: true, name: "Admin global" };
+  Object.assign(state, { view: "painel", sheet: null, password: "", password2: "", showPass: false });
+  saveLocal(); render(); window.scrollTo(0, 0);
+  toast("Bem-vindo ao painel do Admin global.");
+}
+
+/* ---------- mapa do Brasil ---------- */
+function brMap(by) {
+  const max = Math.max(1, ...Object.values(by).map((x) => x.n));
+  const step = (n) => (n ? Math.max(1, Math.min(5, Math.ceil((n * 5) / max))) : 0);
+  const SMALL = ["DF", "SE", "AL", "PB", "RN", "PE", "ES", "RJ"];
+  const paths = Object.keys(BR_MAP).map((k) => {
+    const x = by[k] || { n: 0, mrr: 0, all: 0 };
+    const tip = `${UFS[k]}: ${x.n} ${x.n === 1 ? "assinante" : "assinantes"}${x.mrr ? ` · ${brl(x.mrr)}/mês` : ""}${x.all > x.n ? ` · ${x.all} academias` : ""}`;
+    return `<path class="uf m${step(x.n)}" d="${BR_MAP[k]}" data-tip="${esc(tip)}" data-a="admUf" data-v="${k}" tabindex="0" role="button" aria-label="${esc(tip)}"/>`;
+  }).join("");
+  const labels = Object.keys(BR_C).map((k) => {
+    const [x, y] = BR_C[k], n = (by[k] || {}).n || 0;
+    if (n) return `<g class="ufn"><circle cx="${x}" cy="${y}" r="${n > 9 ? 10 : 8.5}"/><text x="${x}" y="${y + 3.6}">${n}</text></g>`;
+    return SMALL.includes(k) ? "" : `<text class="ufl" x="${x}" y="${y + 3}">${k}</text>`;
+  }).join("");
+  const legend = [`<span><i class="m0"></i>0</span>`];
+  for (let i = 1; i <= 5; i++) {
+    const lo = Math.floor(((i - 1) * max) / 5) + 1, hi = Math.floor((i * max) / 5);
+    if (lo <= hi) legend.push(`<span><i class="m${i}"></i>${lo === hi ? lo : `${lo}–${hi}`}</span>`);
+  }
+  return `<figure class="brmap"><svg viewBox="0 0 473 486" role="img" aria-label="Mapa do Brasil com o número de assinantes por estado">${paths}${labels}</svg><figcaption class="brleg">${legend.join("")}</figcaption></figure>`;
+}
+
+/* ---------- Painel ---------- */
+views.painel = () => {
+  if (!isAdmin()) return `<div class="panel">${empty("Só o Admin global", "Este painel é exclusivo do administrador do app.")}</div>`;
+  const wait = admWait(adm, admLoad, "as academias"); if (wait) return wait;
+  if (admStale(tks)) setTimeout(tkLoad, 0);
+  const R = adm.list.map(admRow);
+  const subs = R.filter((r) => r.sub), pay = R.filter((r) => r.pays);
+  const mrr = pay.reduce((s, r) => s + r.price.v, 0);
+  const alunos = R.reduce((s, r) => s + (Number(r.a.students) || 0), 0);
+  const cnt = (st) => R.filter((r) => r.st === st).length;
+  const tOpen = (tks.list || []).filter((t) => t.status === "aberto");
+  const by = {};
+  R.forEach((r) => { if (!r.uf) return; const x = by[r.uf] || (by[r.uf] = { n: 0, mrr: 0, all: 0 }); x.all++; if (r.sub) x.n++; if (r.pays) x.mrr += r.price.v; });
+  const rank = Object.keys(by).filter((k) => by[k].n || by[k].all).sort((x, y) => by[y].n - by[x].n || by[y].mrr - by[x].mrr || UFS[x].localeCompare(UFS[y]));
+  const maxN = Math.max(1, ...rank.map((k) => by[k].n));
+  const semUf = R.filter((r) => !r.uf);
+  const kpi = (label, value, sub, cls = "", a = "", v = "") => `<${a ? `button type="button" data-a="${a}" data-v="${v}"` : "div"} class="kpi ${a ? "kpi-btn" : ""}"><span>${label}</span><b class="${cls}">${value}</b><small>${sub}</small></${a ? "button" : "div"}>`;
+  const plans = DF_PLANOS.map((p) => { const rs = pay.filter((r) => r.plan.id === p.id); return [p.nome, rs.length, `${p.nome}: ${rs.length} ${rs.length === 1 ? "academia" : "academias"} · ${brl(rs.reduce((s, r) => s + r.price.v, 0))}/mês`, p.cor === "#F4F4F5" ? "#A39C92" : p.cor]; });
+  const sts = Object.keys(ADM_ST).map((k) => [ADM_ST[k][0], cnt(k), "", ""]).filter((x) => x[1]);
+  return `<div class="stack adm">
+    <div class="ins-kpis">
+      ${kpi("Receita por mês", brl(mrr), `${pay.length} ${pay.length === 1 ? "academia pagante" : "academias pagantes"}`, "pos")}
+      ${kpi("Assinantes", subs.length, `${cnt("teste")} em teste · ${R.length} academias no total`, "", "admGo", "assinantes")}
+      ${kpi("Valor médio", pay.length ? brl(Math.round(mrr / pay.length)) : "—", "por academia pagante")}
+      ${kpi("Atrasadas", cnt("atrasado"), "pagamento atrasado", cnt("atrasado") ? "neg" : "", "admGo", "atrasado")}
+      ${kpi("Chamados abertos", tks.list ? tOpen.length : "…", tks.err === "setup" ? "falta rodar o 09_admin.sql" : `${(tks.list || []).filter((t) => t.unread_admin).length} sem ler`, tOpen.length ? "neg" : "", "nav", "chamados")}
+    </div>
+    <section class="grp"><div class="sec-h"><h2>Assinantes por estado</h2><span class="muted small">${alunos} alunos ativos na rede</span></div>
+      <div class="panel adm-mapbox">
+        ${brMap(by)}
+        <div class="adm-rank">
+          ${rank.length ? `<div class="list">${rank.map((k) => `<button class="adm-uf" data-a="admUf" data-v="${k}"><b class="sg">${k}</b><span class="grow"><b>${UFS[k]}</b><span class="trk"><i style="width:${(by[k].n * 100) / maxN}%"></i></span></span><span class="num"><b>${by[k].n}</b><small>${by[k].mrr ? brl(by[k].mrr) : by[k].all + (by[k].all === 1 ? " academia" : " academias")}</small></span></button>`).join("")}</div>` : empty("Nenhum estado ainda", "Quando as academias tiverem a UF na cidade, elas aparecem no mapa.")}
+          ${semUf.length ? `<button class="adm-warn" data-a="admGo" data-v="semuf">${icon("edit")}<span>${semUf.length} ${semUf.length === 1 ? "academia sem estado" : "academias sem estado"}. Toque para escolher a UF.</span></button>` : ""}
+        </div>
+      </div>
+    </section>
+    <div class="ins-grid">
+      ${group("Receita por plano", `<span class="muted small">${brl(mrr)}/mês</span>`, plans.some((x) => x[1]) ? hbars(plans, Math.max(...plans.map((x) => x[1]))) : empty("Ninguém pagando ainda", "As academias com plano ativo aparecem aqui."))}
+      ${group("Situação das academias", "", sts.length ? hbars(sts, Math.max(...sts.map((x) => x[1]))) : empty("Nenhuma academia", ""))}
+    </div>
+    ${group("Chamados recentes", `<button class="link small" data-a="nav" data-view="chamados">Ver todos</button>`, tks.list && tks.list.length ? `<div class="list">${tks.list.slice(0, 4).map((t) => tkRow(t, true)).join("")}</div>` : empty(tks.err === "setup" ? "Falta ativar os chamados" : "Nenhum chamado", tks.err === "setup" ? "Rode o 09_admin.sql no Supabase." : "Quando um Professor pedir ajuda pelo app, aparece aqui."), "padding:4px 16px")}
+  </div>`;
+};
+
+/* ---------- Academias ---------- */
+const ADM_FILTERS = [["todas", "Todas"], ["assinantes", "Assinantes"], ["teste", "Em teste"], ["atrasado", "Atrasadas"], ["sem", "Sem plano"], ["semuf", "Sem estado"]];
+views.academias = () => {
+  if (!isAdmin()) return `<div class="panel">${empty("Só o Admin global", "")}</div>`;
+  const wait = admWait(adm, admLoad, "as academias"); if (wait) return wait;
+  const f = state.admF || "todas", uf = state.admUf || "", q = noAcc(state.admQ || "").trim();
+  const R = adm.list.map(admRow);
+  const pass = (r) => (f === "todas" || (f === "assinantes" ? r.sub : f === "semuf" ? !r.uf : r.st === f)) && (!uf || r.uf === uf)
+    && (!q || noAcc(`${r.a.name} ${r.a.city} ${(r.a.head || {}).name || ""} ${(r.a.head || {}).email || ""}`).includes(q));
+  const shown = R.filter(pass).sort((x, y) => Number(y.pays) - Number(x.pays) || y.price.v - x.price.v || x.a.name.localeCompare(y.a.name));
+  const mrr = shown.filter((r) => r.pays).reduce((s, r) => s + r.price.v, 0);
+  const n = (k) => R.filter((r) => (k === "todas" ? true : k === "assinantes" ? r.sub : k === "semuf" ? !r.uf : r.st === k)).length;
+  return `<div class="stack adm">
+    <div class="adm-top">
+      <div class="box search">${icon("search")}<input id="admQ" type="search" placeholder="Buscar academia, cidade ou Professor" value="${esc(state.admQ || "")}" autocomplete="off" aria-label="Buscar academia"></div>
+      <button class="btn sm" data-a="admNova">${icon("plus")}Cadastrar academia</button>
+    </div>
+    <div class="chips" role="tablist" aria-label="Filtrar academias">
+      ${uf ? `<button class="chip on" data-a="admUf" data-v="" aria-label="Tirar o filtro de ${UFS[uf]}">${UFS[uf]} ✕</button>` : ""}
+      ${ADM_FILTERS.map(([k, l]) => `<button class="chip ${k === f ? "on" : ""}" role="tab" aria-selected="${k === f}" data-a="admF" data-v="${k}">${l} (${n(k)})</button>`).join("")}
+    </div>
+    ${group(`${shown.length} ${shown.length === 1 ? "academia" : "academias"}`, `<span class="muted small">${mrr ? `${brl(mrr)}/mês` : ""} <button class="link small" data-a="admReload">${adm.busy ? "Atualizando…" : "Atualizar"}</button></span>`,
+      shown.length ? `<div class="list">${shown.map((r) => {
+        const h = r.a.head || {};
+        return `<button class="row adm-row" data-a="admOpen" data-id="${esc(r.a.id)}">${admBadge(r.a)}<span class="grow"><b>${esc(r.a.name)}</b><small>${esc([r.a.city || (r.uf ? UFS[r.uf] : "Sem cidade"), h.name, `${Number(r.a.students) || 0} alunos`].filter(Boolean).join(" · "))}</small></span><span class="adm-price"><b>${brl(r.price.v)}</b><small>${r.price.guess ? "indicado" : r.plan ? r.plan.nome : "por mês"}</small></span>${admPill(r.st)}</button>`;
+      }).join("")}</div>` : empty(R.length ? "Nenhuma academia aqui" : "Nenhuma academia ainda", R.length ? "Mude o filtro ou a busca." : "Toque em Cadastrar academia para criar a primeira."), "padding:4px 16px")}
+  </div>`;
+};
+
+sheets.admAcad = () => {
+  const a = (adm.list || []).find((x) => x.id === state.sheet.id);
+  if (!a) return `${sheetHead("Academia")}${empty("Academia não encontrada", "Atualize a lista.")}`;
+  const r = admRow(a), h = a.head || {}, m = a.adm || {}, b = a.bill || null;
+  const fone = String(h.phone || "").replace(/\D/g, "");
+  const info = (k, v) => (v ? `<div class="adm-i"><span>${k}</span><b>${v}</b></div>` : "");
+  const ufOpts = `<option value="">${r.uf && !m.uf ? `Automático (${r.uf})` : "Escolha"}</option>` + Object.keys(UFS).sort().map((k) => opt(k, `${k} · ${UFS[k]}`, m.uf || "")).join("");
+  const stAuto = a.bill && a.bill.status && ADM_ST[a.bill.status] ? ADM_ST[a.bill.status][0] : a.df ? "Plano escolhido" : "Sem plano";
+  return `<form id="sheetForm" data-kind="admAcad">
+    ${sheetHead(esc(a.name))}
+    <div class="adm-head">${admBadge(a)}<div><b>${brl(r.price.v)}<small>/mês</small></b><span class="muted small">${esc(r.price.src)}</span></div>${admPill(r.st)}</div>
+    <div class="adm-info">
+      ${info("Cidade", esc(a.city || "—"))}
+      ${info("Professor", esc(h.name || "—"))}
+      ${info("E-mail", h.email ? `<a href="mailto:${esc(h.email)}">${esc(h.email)}</a>` : "")}
+      ${info("WhatsApp", fone ? `<a href="https://wa.me/55${fone}" target="_blank" rel="noopener">${esc(leadPhone(fone))}</a>` : "")}
+      ${info("Já entrou no app?", a.head_linked ? "Sim" : "Ainda não (falta o Primeiro acesso)")}
+      ${info("Alunos ativos", `${Number(a.students) || 0} de ${Number(a.students_all) || 0}`)}
+      ${info("Equipe", `${Number(a.staff) || 0}`)}
+      ${info("Plano no app", a.df ? `${esc((admPlanById(a.df.plan) || {}).nome || a.df.plan)} · ${brl(a.df.price)}${a.df.at ? ` · desde ${br(String(a.df.at).slice(0, 10))}` : ""}` : "Ainda não escolheu")}
+      ${b ? info("Cobrança (Asaas)", esc(BILL_LABEL[b.status] || b.status || "—")) : ""}
+      ${info("Última alteração", a.updated_at ? relTime(a.updated_at) : "")}
+    </div>
+    <h3 class="help-h">Anotações do Admin</h3>
+    ${fs("uf", "Estado (UF)", ufOpts)}
+    ${fs("status", "Situação", `<option value="">Automática (${esc(stAuto)})</option>` + ["ativo", "teste", "atrasado", "cortesia", "isento", "cancelado"].map((k) => opt(k, ADM_ST[k][0], m.status || "")).join(""))}
+    ${fs("plan", "Plano", `<option value="">Automático${r.plan ? ` (${r.plan.nome})` : ""}</option>` + DF_PLANOS.map((p) => opt(p.id, `${p.nome} · ${dfLimit(p)} · ${brl(p.preco)}`, m.plan || "")).join(""))}
+    ${fi("price", "Mensalidade (R$ por mês)", brlIn(m.price), "text", false, `inputmode="decimal" placeholder="Automática: ${brlIn(r.price.v)}"`)}
+    <div class="f field" style="margin-bottom:16px"><label class="lbl" for="f_note">Observação</label><div class="notebox"><textarea id="f_note" name="note" rows="3" maxlength="500" placeholder="Ex.: paga por Pix todo dia 10">${esc(m.note || "")}</textarea></div></div>
+    <button class="btn" type="submit">Salvar</button>
+  </form>`;
+};
+sheets.admNova = () => {
+  const ufOpts = `<option value="">Escolha</option>` + Object.keys(UFS).sort().map((k) => opt(k, `${k} · ${UFS[k]}`, "")).join("");
+  return `<form id="sheetForm" data-kind="admNova">
+    ${sheetHead("Cadastrar academia")}
+    <p class="muted" style="margin:-8px 0 18px;line-height:1.5">A academia já nasce com o Professor responsável. Depois, ele entra no app em <b style="color:var(--ink)">Primeiro acesso</b> com o e-mail abaixo e cria a senha.</p>
+    ${fi("name", "Nome da academia", "", "text", true, 'maxlength="80" placeholder="Ex.: Equipe Tatame Forte"')}
+    ${fi("city", "Cidade", "", "text", false, 'maxlength="60" placeholder="Ex.: Macapá"')}
+    ${fs("uf", "Estado (UF)", ufOpts)}
+    <h3 class="help-h">Professor responsável</h3>
+    ${fi("head_name", "Nome completo", "", "text", true, 'maxlength="80"')}
+    ${fi("head_email", "E-mail (para o Primeiro acesso)", "", "email", true, 'autocapitalize="none" spellcheck="false"')}
+    ${fi("head_phone", "WhatsApp", "", "tel", false, 'inputmode="tel" placeholder="DDD + número"')}
+    <h3 class="help-h">Plano e mensalidade</h3>
+    ${fs("plan", "Plano", DF_PLANOS.map((p) => opt(p.id, `${p.nome} · ${dfLimit(p)} · ${brl(p.preco)}`, "branca")).join(""))}
+    ${fi("price", "Mensalidade (R$ por mês)", "", "text", false, 'inputmode="decimal" placeholder="Em branco: o preço do plano"')}
+    ${fs("status", "Situação", ["teste", "ativo", "cortesia", "isento"].map((k) => opt(k, ADM_ST[k][0], "teste")).join(""))}
+    <button class="btn" type="submit">${icon("plus")}Cadastrar academia</button>
+  </form>`;
+};
+
+/* ---------- Chamados ---------- */
+const tkLast = (t) => (t.msgs && t.msgs.length ? t.msgs[t.msgs.length - 1] : null);
+function tkRow(t, admin) {
+  const last = tkLast(t), [stl, stc] = TK_ST[t.status] || [t.status, ""];
+  const unread = admin ? t.unread_admin : t.unread_user;
+  const who = admin ? [t.name, t.academy].filter(Boolean).join(" · ") : "";
+  return `<button class="row tk-row" data-a="tkOpen" data-id="${t.id}" data-v="${admin ? "adm" : "eu"}">${unread ? `<i class="tk-dot" aria-label="Não lido"></i>` : `<i class="tk-dot off" aria-hidden="true"></i>`}<span class="grow"><b>${esc(t.subject)}</b><small>${esc([who, TK_KIND[t.kind] || t.kind, relTime(t.updated_at)].filter(Boolean).join(" · "))}</small>${last ? `<small class="tk-last">${last.admin ? "Suporte: " : ""}${esc(last.body.slice(0, 110))}</small>` : ""}</span><span class="pill ${stc}">${stl}</span></button>`;
+}
+views.chamados = () => {
+  if (!isAdmin()) return `<div class="panel">${empty("Só o Admin global", "")}</div>`;
+  const wait = admWait(tks, tkLoad, "os chamados"); if (wait) return wait;
+  const f = state.tkF || "aberto", all = tks.list;
+  const n = (k) => all.filter((t) => k === "todos" || t.status === k).length;
+  const shown = all.filter((t) => f === "todos" || t.status === f);
+  return `<div class="stack adm">
+    <div class="kpis">
+      <div class="kpi"><span>Abertos</span><b class="${n("aberto") ? "neg" : ""}">${n("aberto")}</b></div>
+      <div class="kpi"><span>Sem ler</span><b>${all.filter((t) => t.unread_admin).length}</b></div>
+      <div class="kpi"><span>Respondidos</span><b>${n("respondido")}</b></div>
+      <div class="kpi"><span>Fechados</span><b>${n("fechado")}</b></div>
+    </div>
+    <div class="chips" role="tablist" aria-label="Situação dos chamados">${[["aberto", "Abertos"], ["respondido", "Respondidos"], ["fechado", "Fechados"], ["todos", "Todos"]].map(([k, l]) => `<button class="chip ${k === f ? "on" : ""}" role="tab" aria-selected="${k === f}" data-a="tkF" data-v="${k}">${l} (${n(k)})</button>`).join("")}</div>
+    ${group("Portal de chamados", `<button class="link small" data-a="admReload">${tks.busy ? "Atualizando…" : "Atualizar"}</button>`, shown.length ? `<div class="list">${shown.map((t) => tkRow(t, true)).join("")}</div>` : empty(all.length ? "Nada nesta situação" : "Nenhum chamado ainda", all.length ? "Escolha outra situação acima." : "Os Professores abrem chamados pelo botão Ajuda, no app."), "padding:4px 16px")}
+  </div>`;
+};
+sheets.chamado = () => {
+  const admin = state.sheet.admin, src = admin ? tks : myTk;
+  const t = (src.list || []).find((x) => String(x.id) === String(state.sheet.id));
+  if (!t) return `${sheetHead("Chamado")}${empty("Chamado não encontrado", "")}`;
+  const [stl, stc] = TK_ST[t.status] || [t.status, ""];
+  const when = (ts) => { const d = new Date(ts); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  return `<form id="sheetForm" data-kind="chamado">
+    ${sheetHead(esc(t.subject))}
+    <div class="tk-meta"><span class="pill ${stc}">${stl}</span><span class="muted small">${esc([TK_KIND[t.kind], admin ? t.name : "", admin ? t.academy : "", `aberto ${relTime(t.created_at)}`].filter(Boolean).join(" · "))}</span>
+      ${admin && t.email ? `<a class="link small" href="mailto:${esc(t.email)}?subject=${encodeURIComponent("Dojo Fácil · " + t.subject)}">${esc(t.email)}</a>` : ""}</div>
+    <div class="tk-thread">${(t.msgs || []).map((m) => `<div class="tk-msg ${m.admin === admin ? "me" : ""} ${m.admin ? "sup" : ""}"><b>${esc(m.admin ? "Suporte Dojo Fácil" : m.author || "Professor")}</b><p>${esc(m.body)}</p><small>${when(m.at)}</small></div>`).join("")}</div>
+    <div class="notebox"><textarea name="msg" rows="3" maxlength="3000" aria-label="Sua resposta" placeholder="${admin ? "Escreva a resposta para o Professor" : "Escreva aqui para continuar a conversa"}" required></textarea></div>
+    <button class="btn" type="submit" style="margin-top:14px">${icon("send")}${admin ? "Responder" : "Enviar"}</button>
+    ${admin ? `<button class="btn outline" type="button" data-a="tkSet" data-id="${t.id}" data-v="${t.status === "fechado" ? "aberto" : "fechado"}" style="margin-top:10px">${t.status === "fechado" ? "Reabrir chamado" : "Fechar chamado"}</button>` : ""}
+  </form>`;
+};
+function tkOpen(id, admin) {
+  const src = admin ? tks : myTk, t = (src.list || []).find((x) => String(x.id) === String(id));
+  if (!t) return;
+  openSheet({ kind: "chamado", id: t.id, admin });
+  if (admin && t.unread_admin) { t.unread_admin = false; admRpc("admin_ticket_set", { p_id: Number(t.id), p_status: "lido" }).catch(() => {}); }
+  if (!admin && t.unread_user) { t.unread_user = false; admRpc("ticket_seen", { p_id: Number(t.id) }).catch(() => {}); }
+}
+const tkPut = (o, t) => { if (!o.list) o.list = []; const i = o.list.findIndex((x) => String(x.id) === String(t.id)); if (i >= 0) o.list[i] = t; else o.list.unshift(t); };
+const myTkUnread = () => (myTk.list || []).filter((t) => t.unread_user).length;
+/* bloco "Meus chamados" na Central de ajuda */
+function ajudaChamados() {
+  if (admStale(myTk, 30000)) setTimeout(myTkLoad, 0);
+  if (myTk.err === "setup" || !myTk.list || !myTk.list.length) return "";
+  return `<h3 class="help-h">Meus chamados</h3><div class="faq tk-mine">${myTk.list.slice(0, 6).map((t) => tkRow(t, false)).join("")}</div>`;
+}
+
+/* ---------- cliques, campos e formulários do Admin ---------- */
+function admClick(a, id, v) {
+  switch (a) {
+    case "admReload": adm.at = tks.at = 0; adm.err = tks.err = ""; if (state.view === "chamados") tkLoad(); else { admLoad(); tkLoad(); } render(); return;
+    case "admF": state.admF = v; render(); return;
+    case "admUf": state.admUf = v; if (v) state.admF = "todas"; if (state.view !== "academias") go("academias"); else render(); return;
+    case "admGo": state.admUf = ""; state.admF = v; go("academias"); return;
+    case "admOpen": openSheet({ kind: "admAcad", id }); return;
+    case "admNova": openSheet({ kind: "admNova" }); return;
+    case "tkF": state.tkF = v; render(); return;
+    case "tkOpen": tkOpen(id, v === "adm" && isAdmin()); return;
+    case "tkSet": (async () => {
+      try { const t = await admRpc("admin_ticket_set", { p_id: Number(id), p_status: v }); tkPut(tks, t); render(); toast(v === "fechado" ? "Chamado fechado." : "Chamado reaberto."); }
+      catch (e) { toast(e.message || "Não foi possível salvar."); }
+    })(); return;
+  }
+}
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "admQ") return;
+  state.admQ = e.target.value; render("admQ");
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target;
+  if (form.id !== "sheetForm" || !["admAcad", "admNova", "chamado", "ajuda"].includes(form.dataset.kind)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const kind = form.dataset.kind, fd = Object.fromEntries(new FormData(form)), sh = state.sheet;
+  const btn = form.querySelector("button[type=submit]");
+  if (btn && btn.disabled) return;
+  const busy = (on) => { if (btn) btn.disabled = on; };
+  const run = async (fn) => { busy(true); try { await fn(); } catch (err) { toast(err.message || "Sem conexão. Tente de novo."); } finally { busy(false); } };
+
+  if (kind === "admAcad") {
+    const price = brlParse(fd.price);
+    if (fd.price && price === "") return toast("Digite a mensalidade em reais. Ex.: 49,90");
+    const p = { uf: fd.uf, status: fd.status, plan: fd.plan, price: price === "" ? "" : String(price), note: (fd.note || "").trim() };
+    return run(async () => {
+      await admRpc("admin_academy_set", { p_project: sh.id, p });
+      const a = adm.list.find((x) => x.id === sh.id);
+      if (a) a.adm = { uf: p.uf || null, status: p.status || null, plan: p.plan || null, price: p.price === "" ? null : Number(p.price), note: p.note || null };
+      closeSheet(); toast("Academia atualizada.");
+    });
+  }
+  if (kind === "admNova") {
+    const price = brlParse(fd.price);
+    if (!fd.uf) return toast("Escolha o estado (UF).");
+    if (!/^\S+@\S+\.\S+$/.test(fd.head_email || "")) return toast("Digite um e-mail válido para o Professor.");
+    if (fd.price && price === "") return toast("Digite a mensalidade em reais. Ex.: 49,90");
+    const used = new Set((adm.list || []).map((x) => x.color));
+    const p = { name: fd.name, city: (fd.city || "").trim(), uf: fd.uf, head_name: fd.head_name, head_email: fd.head_email.trim().toLowerCase(), head_phone: (fd.head_phone || "").replace(/\D/g, ""),
+      plan: fd.plan, price: price === "" ? "" : String(price), status: fd.status, color: PROJ_COLORS.find((c) => !used.has(c)) || PROJ_COLORS[0] };
+    return run(async () => {
+      await admRpc("admin_create_academy", { p });
+      adm.at = 0; await admLoad(); closeSheet();
+      toast(`“${p.name}” cadastrada. Avise o Professor para entrar em Primeiro acesso com ${p.head_email}.`);
+    });
+  }
+  if (kind === "chamado") {
+    const msg = (fd.msg || "").trim(); if (!msg) return toast("Escreva a mensagem.");
+    return run(async () => {
+      const t = await admRpc(sh.admin ? "admin_ticket_reply" : "ticket_reply", { p_id: Number(sh.id), p_body: msg });
+      tkPut(sh.admin ? tks : myTk, t); render(); toast(sh.admin ? "Resposta enviada. O Professor vê na Ajuda do app." : "Mensagem enviada ao suporte.");
+    });
+  }
+  if (kind === "ajuda") {
+    const msg = (fd.msg || "").trim();
+    if (msg.length < 3) return toast("Escreva sua mensagem antes de enviar.");
+    const tipo = sh.tipo || "duvida";
+    const mailto = () => {
+      const u = state.user, pr = project(myPid()) || {};
+      const app = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "app instalado" : "navegador";
+      const subject = `Dojo Fácil · ${TK_KIND[tipo]} · ${u.name}${pr.name ? " (" + pr.name + ")" : ""}`;
+      const body = `${msg}\n\n---\n${u.name} · ${userLabel(u)}${pr.name ? "\nAcademia: " + pr.name : ""}\nEnviado pelo ${app}`;
+      window.location.href = `mailto:isac81180036@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      closeSheet(); toast("Abrindo seu e-mail… é só tocar em Enviar.");
+    };
+    if (myTk.err === "setup") return mailto();
+    return run(async () => {
+      let t;
+      try { t = await admRpc("ticket_create", { p_kind: tipo, p_subject: "", p_body: msg }); }
+      catch (err) { if (/ticket_create|schema cache|Could not find/i.test(err.message || "")) { myTk.err = "setup"; return mailto(); } throw err; }
+      tkPut(myTk, t); openSheet({ kind: "chamado", id: t.id, admin: false });
+      toast("Chamado aberto! A resposta do suporte aparece aqui, na Ajuda.");
+    });
+  }
+}, true);
+/* mapa: o estado também abre com Enter ou espaço (teclado) */
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  if ((e.key === "Enter" || e.key === " ") && t.matches && t.matches("path[data-a=admUf]")) { e.preventDefault(); admClick("admUf", null, t.dataset.v); }
+});
+
 function go(view) { state.view = view; state.sheet = null; render(); window.scrollTo(0, 0); document.documentElement.classList.remove("tabs-off"); }
 
 /* Barra inferior flutuante: esconde ao rolar para baixo, mostra ao rolar para cima (como no iPhone) */
@@ -4731,6 +5241,7 @@ document.addEventListener("click", (e) => {
   if (a && (a.startsWith("fin") || a === "mKind" || a === "copyPix")) { finClick(a, id, v, el); return; }
   if (a && a.startsWith("pay")) { payClick(a, id, v, el); return; }
   if (a && a.startsWith("lead")) { leadClick(a, id, v); return; }
+  if (a && (a.startsWith("adm") || a.startsWith("tk"))) { admClick(a, id, v); return; }
   /* cada projeto só mexe nos próprios alunos, aulas e equipe */
   if (state.user && isStaff() && id) {
     const sOther = ["fo", "openStudent", "editStudent", "archiveStudent", "grad", "aceitar", "recusar"].includes(a) && student(id) && student(id).pid !== myPid();
@@ -4761,6 +5272,7 @@ document.addEventListener("click", (e) => {
     case "quizReset": state.quiz = { i: 0, pick: null, ok: 0 }; render(); break;
     case "nav": go(el.dataset.view); break;
     case "me":
+      if (isAdminOnly()) { go("mais"); break; }
       if (isStaff()) openSheet({ kind: "perfil" });
       else { state.from = "inicio"; state.sel = state.user.studentId; state.tab = "fo"; go("aluno"); }
       break;
@@ -5004,7 +5516,7 @@ document.addEventListener("submit", (e) => {
       } else if (sha256(db.admin.salt + state.password) !== db.admin.pw) return toast("Senha do Admin global incorreta.");
       if (!login(state.email)) { if (first) delete db.admin; return toast("Este e-mail não está cadastrado na equipe."); }
       state.user.admin = true;
-      persist(); go("insights");
+      persist(); go("painel");
       toast(first ? "Senha do Admin global criada. Guarde bem: ela será pedida sempre." : "Bem-vindo, Admin global.");
       return;
     }
