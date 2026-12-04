@@ -181,7 +181,8 @@
     .lg-desk { display: block; margin-bottom: 26px; }
     .lg-desk h2 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 6px; }
     .lg-desk p { margin: 0; color: var(--muted); }
-    .lg-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 26px; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+    .lg-back { display: none; }
+    .lg-back-old { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 26px; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
     .lg-back svg { width: 20px; height: 20px; fill: currentColor; }
   }
   .esq-opt { background: var(--surface); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
@@ -3562,6 +3563,8 @@ const app = document.getElementById("app");
 const sheetRoot = document.getElementById("sheetRoot");
 
 function render(focusId) {
+  /* no computador não tem tela de boas-vindas: abre direto em Entrar */
+  if (!state.user && state.screen === "welcome" && window.matchMedia("(min-width: 900px)").matches) state.screen = "login";
   if (!state.user) {
     app.className = state.screen === "welcome" ? "app is-welcome" : state.screen === "login" ? "app is-login" : "app";
     app.innerHTML = auth[state.screen]();
