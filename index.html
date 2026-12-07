@@ -2177,7 +2177,7 @@ views.chamada = () => {
       <div class="sec-h" style="margin:4px 0 0;flex-wrap:wrap">
         <div class="tally"><span class="pill pos">${p} presentes</span><span class="pill" style="background:var(--abs-soft);color:var(--abs)">${a} ausentes</span><span class="pill">${r.length - p - a} sem marcar</span></div>
         ${future ? `<span class="muted small">Disponível no dia da aula</span>` : `<button class="btn sm outline" data-a="allPresent" ${p + a === r.length ? "disabled" : ""}>Restantes presentes</button>`}
-        ${c.date === TODAY() ? `<button class="btn sm outline" data-a="callPhoto">${icon("camera")}Chamada pela foto</button>` : ""}
+        ${FACE_ATIVO && c.date === TODAY() ? `<button class="btn sm outline" data-a="callPhoto">${icon("camera")}Chamada pela foto</button>` : ""}
       </div>
     </div>
     <div class="panel call" style="padding:4px 12px">
@@ -2249,7 +2249,7 @@ views.aluno = () => {
       <div class="facts">
         <div><span>Academia</span><b>${esc(project(s.pid).name)}</b></div>
         <div><span>Entrada na academia</span><b>${br(s.joined)}</b></div>
-        <div><span>Reconhecimento facial</span><b>${s.faceOk ? "Autorizado" : "Não autorizado"}</b></div>
+        ${FACE_ATIVO ? `<div><span>Reconhecimento facial</span><b>${s.faceOk ? "Autorizado" : "Não autorizado"}</b></div>` : ""}
         <div><span>Kimono</span><b>${esc(s.kimono || "—")}</b></div>
         <div><span>Escola</span><b>${esc(s.school || "—")}</b></div>
         <div><span>Responsável</span><b>${esc(s.guardian || "—")}</b></div>
@@ -3266,7 +3266,6 @@ const modalTop = () => `<div class="grab"></div><div class="sh-x"><button type="
 /* Central de ajuda do Professor: perguntas frequentes (texto fixo, sem dados de alunos) */
 const AJUDA_FAQ = [
   ["Como faço a chamada?", "Abra a aba <b>Chamada</b>, escolha o dia com as setas e toque na aula. Toque em <b>P</b> para presente ou <b>A</b> para ausente. O botão <b>Restantes presentes</b> marca de uma vez todos que faltam. Tudo é salvo sozinho, a cada toque."],
-  ["Como faço a chamada pela foto?", "Poste a foto do treino no <b>Mural</b> (ou toque em <b>Chamada pela foto</b> na tela da Chamada). O app procura os alunos na foto, marca quem reconheceu e, ao publicar, dá presença na aula de hoje. Toque num rosto para corrigir ou dizer quem é. Só funciona para alunos com <b>Reconhecimento facial autorizado</b> na ficha, e a foto de perfil do aluno ajuda o app a reconhecer."],
   ["Como registro um Fato Observado (FO)?", "Na <b>Chamada</b>, toque no botão <b>±</b> ao lado do aluno. Escolha <b>FO+</b> (algo bom) ou <b>FO−</b> (algo a melhorar), a categoria, escreva uma justificativa curta e toque em <b>Registrar</b>."],
   ["Um aluno pediu para entrar. Como aceito?", "Os pedidos aparecem no <b>Início</b> e na aba <b>Alunos</b>, no bloco <b>Pedidos para entrar</b>. Toque em aceitar ou recusar. Só depois de aceito o aluno vê os dados da academia."],
   ["Como cadastro um aluno novo?", "Na aba <b>Alunos</b>, toque em <b>Novo aluno</b> e preencha os dados. Se preferir, o próprio aluno (ou o responsável) cria a conta pelo app em <b>Criar conta</b> e escolhe a sua academia. Você só aceita o pedido."],
@@ -3313,7 +3312,7 @@ const sheets = {
       <div class="row2">${fi("lastGrad", "Última graduação", v("lastGrad", TODAY()), "date", true)}${fi("joined", "Data de entrada", v("joined", TODAY()), "date", true)}</div>
       <div class="row2">${fs("kimono", "Kimono", KIMONO.map((k) => opt(k, k, v("kimono", "A1"))).join(""))}${fs("school", "Status escolar", SCHOOL.map((k) => opt(k, k, v("school", "Matriculado"))).join(""))}</div>
       <div class="row2">${fi("guardian", "Responsável", v("guardian"))}${fi("phone", "Telefone", v("phone"), "tel")}</div>
-      <label class="face-ok"><input type="checkbox" name="faceOk" ${v("faceOk", false) ? "checked" : ""}> <span><b>Reconhecimento facial autorizado</b><small>Marque só depois que o aluno (ou o responsável, se for menor) autorizar. Com isso, o app reconhece o aluno nas fotos do Mural e marca a presença. O reconhecimento é feito neste aparelho e pode ser desligado quando quiser.</small></span></label>
+      ${FACE_ATIVO ? `<label class="face-ok"><input type="checkbox" name="faceOk" ${v("faceOk", false) ? "checked" : ""}> <span><b>Reconhecimento facial autorizado</b><small>Marque só depois que o aluno (ou o responsável, se for menor) autorizar. Com isso, o app reconhece o aluno nas fotos do Mural e marca a presença. O reconhecimento é feito neste aparelho e pode ser desligado quando quiser.</small></span></label>` : ""}
       <button class="btn" type="submit">${s ? "Salvar alterações" : "Cadastrar aluno"}</button>
       ${s && CLOUD ? `<button class="btn outline" type="button" data-a="resetAccess" data-id="${s.id}">${icon("key")}Liberar novo acesso (esqueceu a senha)</button>` : ""}
       ${s ? `<button class="btn outline" type="button" data-a="archiveStudent" data-id="${s.id}" style="color:var(--abs)">Desativar aluno</button>` : ""}
@@ -3462,8 +3461,8 @@ const sheets = {
       <label class="lbl" style="margin-top:18px" for="postCaption">Legenda</label>
       <div class="notebox"><textarea id="postCaption" maxlength="180" placeholder="Como foi o treino de hoje?" required>${esc(sh.caption)}</textarea></div>
       <div class="counter" id="capCount">${sh.caption.length}/180</div>
-      ${canTeach() && todays.length && !sh.videoFile ? `<button type="button" class="switch-row" style="margin-top:14px" data-a="faceCall" role="switch" aria-checked="${!!sh.markCall}"><span class="grow">Fazer a chamada com esta foto<small>Quem for marcado na foto fica presente na aula de hoje${todays.length === 1 ? ` (${todays[0].time} · ${esc(todays[0].technique)})` : ""}.</small></span><span class="sw-t" aria-hidden="true"></span></button>
-      ${todays.length > 1 && sh.markCall ? `<div class="chips" style="flex-wrap:wrap;margin-top:10px" role="group" aria-label="Aula da chamada">${todays.map((c) => `<button type="button" class="chip ${sh.callClass === c.id ? "on" : ""}" data-a="faceClass" data-id="${c.id}" aria-pressed="${sh.callClass === c.id}">${c.time} · ${esc(c.technique)}</button>`).join("")}</div>` : ""}` : todays.length ? `<p class="muted small" style="margin:8px 0 0">Aula de hoje: ${esc(todays[0].technique)}</p>` : ""}
+      ${FACE_ATIVO && canTeach() && todays.length && !sh.videoFile ? `<button type="button" class="switch-row" style="margin-top:14px" data-a="faceCall" role="switch" aria-checked="${!!sh.markCall}"><span class="grow">Fazer a chamada com esta foto<small>Quem for marcado na foto fica presente na aula de hoje${todays.length === 1 ? ` (${todays[0].time} · ${esc(todays[0].technique)})` : ""}.</small></span><span class="sw-t" aria-hidden="true"></span></button>
+      ${FACE_ATIVO && todays.length > 1 && sh.markCall ? `<div class="chips" style="flex-wrap:wrap;margin-top:10px" role="group" aria-label="Aula da chamada">${todays.map((c) => `<button type="button" class="chip ${sh.callClass === c.id ? "on" : ""}" data-a="faceClass" data-id="${c.id}" aria-pressed="${sh.callClass === c.id}">${c.time} · ${esc(c.technique)}</button>`).join("")}</div>` : ""}` : todays.length ? `<p class="muted small" style="margin:8px 0 0">Aula de hoje: ${esc(todays[0].technique)}</p>` : ""}
       <label class="lbl" style="margin-top:18px">Marcar quem estava no tatame <span class="muted small" id="tagCount">(${sh.tags.length})</span></label>
       <div class="chips" style="flex-wrap:wrap">${roster.map((s) => `<button type="button" class="chip ${sh.tags.includes(s.id) ? "on" : ""}" data-a="tagStudent" data-id="${s.id}" aria-pressed="${sh.tags.includes(s.id)}">${esc(display(s))}</button>`).join("") || `<span class="muted small">Nenhum aluno cadastrado na academia.</span>`}</div>
       <div class="row2" style="margin-top:16px"><button type="button" class="btn sm outline" style="width:100%" data-a="tagAll">Marcar todos</button><button type="button" class="btn sm outline" style="width:100%" data-a="tagNone">Limpar</button></div>
@@ -4959,7 +4958,7 @@ document.addEventListener("change", async (e) => {
     const img = document.getElementById("photoPrev");
     if (img) { img.src = url; img.hidden = false; }
   } catch (err) { toast("Não foi possível ler a imagem. Tente outra foto."); return; }
-  if (state.sheet === pSheet && pSheet.kind === "post") faceScan(pFile, pSheet); // reconhece na foto original, antes de reduzir
+  if (FACE_ATIVO && state.sheet === pSheet && pSheet.kind === "post") faceScan(pFile, pSheet); // reconhece na foto original, antes de reduzir
 });
 
 /* ================= CHAMADA PELA FOTO (reconhecimento facial) =================
@@ -4969,9 +4968,10 @@ document.addEventListener("change", async (e) => {
    - A "assinatura" do rosto (128 números) fica só neste aparelho (localStorage); nunca vai para o servidor.
    - Referências de cada aluno: a foto de perfil + os rostos que a equipe confirmou em fotos anteriores.
    - Motor: face-api (TensorFlow.js), em vendor/face, baixado só quando alguém escolhe uma foto. */
+const FACE_ATIVO = false; /* DESLIGADO (Helena 07/12, 🔴): dado biométrico sem registro de autorização. Só liga com o parecer dela. */
 const FACE_DIR = "vendor/face", FACE_MAX = 0.5, FACE_SURE = 0.42, FACE_GAP = 0.04, FACE_KEEP = 6;
 var face = { ready: false, loading: null, store: null, storePid: "" };
-const faceAllowed = () => myStudents().filter((s) => s.active && s.faceOk);
+const faceAllowed = () => FACE_ATIVO ? myStudents().filter((s) => s.active && s.faceOk) : [];
 const faceKey = () => "dojo-rostos-" + myPid();
 function faceStore() {
   if (face.store && face.storePid === myPid()) return face.store;
@@ -5462,7 +5462,7 @@ document.addEventListener("click", (e) => {
       sh.facePick = null; facePaint();
       break;
     }
-    case "callPhoto": if (canTeach()) openSheet({ kind: "post", photo: "", caption: "", tags: [], markCall: true, callClass: state.callClass }); break;
+    case "callPhoto": if (FACE_ATIVO && canTeach()) openSheet({ kind: "post", photo: "", caption: "", tags: [], markCall: true, callClass: state.callClass }); break;
     case "tagAll": state.sheet.tags = myStudents().filter((s) => s.active).map((s) => s.id); render(); break;
     case "tagNone": state.sheet.tags = []; render(); break;
     case "like": {
