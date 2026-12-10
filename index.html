@@ -984,6 +984,81 @@
   .tk-mine { padding: 0 16px; }
   .tk-mine .row { font-size: 15px; }
   .help-fab .tk-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--abs-fill); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; font-style: normal; box-shadow: 0 0 0 2px var(--ground); }
+  /* Agente de presença (câmera ao vivo) */
+  html.ag-open, html.ag-open body { overflow: hidden; }
+  html.ag-open .tabs, html.ag-open .help-fab { display: none; }
+  .ag { position: fixed; inset: 0; z-index: 70; background: #0C0B0A; color: #F3F0EB; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; font-family: inherit; }
+  .ag svg { width: 20px; height: 20px; fill: currentColor; flex: none; }
+  .ag-top { display: flex; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
+  .ag-top .grow { min-width: 0; }
+  .ag-top .grow b { display: block; font-size: 17px; font-weight: 800; }
+  .ag-top .grow small { display: block; font-size: 13px; color: #B8B1A7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cr-acts { display: flex; align-items: center; gap: 8px; flex: none; }
+  .ag-x { width: 44px; height: 44px; border-radius: 14px; border: 0; background: rgba(255, 255, 255, .12); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .ag-count { margin-left: auto; font-weight: 800; font-size: 16px; background: #34C759; color: #04130A; padding: 7px 13px; border-radius: 999px; font-variant-numeric: tabular-nums; flex: none; }
+  .ag-cam { position: relative; overflow: hidden; background: #000; min-height: 0; }
+  .ag-cam video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ag.mirror .ag-cam video { transform: scaleX(-1); }
+  .ag-layer { position: absolute; inset: 0; pointer-events: none; }
+  .ag-box { position: absolute; border: 3px solid rgba(255, 255, 255, .85); border-radius: 18px; transition: left .25s, top .25s, width .25s, height .25s; }
+  .ag-box.ok { border-color: #34C759; box-shadow: 0 0 0 4px rgba(52, 199, 89, .25); }
+  .ag-box span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); background: #fff; color: #111; font-weight: 800; font-size: 14px; padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+  .ag-box.ok span { background: #34C759; color: #04130A; }
+  .ag-flash-box { position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: center; pointer-events: none; padding: 0 14px; }
+  .ag-flash { display: flex; align-items: center; gap: 10px; background: #34C759; color: #04130A; font-size: 16px; padding: 12px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); animation: agIn .28s cubic-bezier(.2, .8, .2, 1); max-width: 100%; }
+  .ag-flash b { font-weight: 800; margin-right: 4px; }
+  .ag-flash.warn { background: #F5C04A; color: #241A00; }
+  @keyframes agIn { from { transform: translateY(-12px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ag-msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(12, 11, 10, .55); }
+  .ag-msg[hidden] { display: none; }
+  .ag-msg > div { max-width: 360px; text-align: center; background: #1C1A17; border-radius: 24px; padding: 22px; }
+  .ag-msg b { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; font-weight: 800; }
+  .ag-msg p { margin: 10px 0 0; color: #CFC8BE; line-height: 1.5; font-size: 15px; }
+  .ag-msg .btn { margin: 16px auto 0; background: #F3F0EB; color: #15130F; }
+  .ag-panel { background: #171512; border-radius: 26px 26px 0 0; padding: 16px 16px calc(14px + env(safe-area-inset-bottom, 0px)); max-height: 46vh; overflow-y: auto; }
+  @media (min-width: 900px) {
+    .ag { grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto minmax(0, 1fr); }
+    .ag-top { grid-column: 1 / -1; }
+    .ag-cam { grid-row: 2; grid-column: 1; margin: 0 0 16px 16px; border-radius: 26px; }
+    .ag-panel { grid-row: 2; grid-column: 2; max-height: none; border-radius: 26px; margin: 0 16px 16px; }
+  }
+  .ag-sum { display: flex; flex-direction: column; gap: 4px; }
+  .ag-sum b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .ag-sum span { color: #B8B1A7; font-size: 14px; }
+  .ag-prog { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; margin: 10px 0 4px; }
+  .ag-prog span { display: block; height: 100%; background: #34C759; border-radius: 4px; transition: width .3s; }
+  .ag-h { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #B8B1A7; margin: 18px 0 10px; }
+  .ag-h small { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; color: #8C857B; }
+  .ag-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  @media (min-width: 900px) { .ag-strip { flex-wrap: wrap; overflow: visible; } }
+  .ag-face { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 240px; padding: 6px 12px 6px 6px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .08); color: #F3F0EB; font: inherit; text-align: left; cursor: pointer; }
+  .ag-face img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex: none; }
+  .ag-face span { display: grid; min-width: 0; }
+  .ag-face b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ag-face small { font-size: 12px; color: #B8B1A7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ag-face.ok img { box-shadow: 0 0 0 3px #34C759; }
+  .ag-face.ok small { color: #6FDC8C; }
+  .ag-face.warn img { box-shadow: 0 0 0 3px #F5C04A; }
+  .ag-face.warn small { color: #F5C04A; }
+  .ag-face.unk { flex-direction: column; gap: 4px; padding: 6px 6px 8px; border-radius: 20px; border: 2px dashed rgba(255, 255, 255, .35); background: none; font-size: 12px; font-weight: 700; }
+  .ag-face.unk img { width: 60px; height: 60px; border-radius: 16px; }
+  .ag-note { margin: 14px 0 0; color: #B8B1A7; font-size: 13px; line-height: 1.45; }
+  .ag-note b { color: #F3F0EB; }
+  .ag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .ag-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 14px; border: 0; background: rgba(255, 255, 255, .1); color: #F3F0EB; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .ag-btn.main { background: #F3F0EB; color: #15130F; margin-left: auto; }
+  .ag-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: rgba(245, 192, 74, .14); color: #F5C04A; border-radius: 16px; padding: 10px 12px; margin-bottom: 14px; font-size: 14px; }
+  .ag-undo span { flex: 1 1 160px; }
+  .ag-undo .ag-btn { height: 36px; }
+  .ag-pick { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .ag-pick img { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; }
+  .ag-pick b { display: block; font-size: 20px; font-weight: 800; }
+  .ag-pick small { color: #B8B1A7; font-size: 13px; }
+  .ag-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ag-chip { height: 40px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .1); color: #F3F0EB; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .ag-chip:hover, .ag-btn:hover, .ag-face:hover { background: rgba(255, 255, 255, .18); }
+  .ag-btn.main:hover { background: #fff; }
+  .ag button:focus-visible { outline: 3px solid #34C759; outline-offset: 2px; }
 </style>
 
 <div class="app" id="app"></div>
@@ -1346,6 +1421,7 @@ function forceLogout(msg) {
   setSession(null); resetSync();
   db = EMPTY_DB(); state.user = null; state.sheet = null; state.screen = "welcome";
   try { localStorage.removeItem(KEY); } catch (e) {}
+  if (agent) agentClose(true);
   faceWipe();
   render(); window.scrollTo(0, 0);
   if (msg) toast(msg);
@@ -2065,7 +2141,7 @@ function inicioStaff() {
           <div class="meta small" style="margin-top:8px"><span>${marked}/${r.length} marcados · ${pres} presentes</span></div>
           <div class="progress ${marked === r.length && r.length ? "pos" : ""}" style="margin-top:6px"><span style="width:${r.length ? (marked * 100) / r.length : 0}%"></span></div>
         </div>
-        ${canTeach() ? `<button class="btn sm" data-a="call" data-id="${c.id}">${marked ? "Continuar" : "Chamada"}</button>` : ""}
+        ${canTeach() ? `<div class="cr-acts"><button class="iconbtn" data-a="agentOpen" data-id="${c.id}" aria-label="Agente de presença: reconhecer os alunos pela câmera" title="Agente de presença">${icon("camera")}</button><button class="btn sm" data-a="call" data-id="${c.id}">${marked ? "Continuar" : "Chamada"}</button></div>` : ""}
       </div>`;
     }).join("") : empty("Sem aulas hoje", upcoming ? `Próxima aula: ${DOW[parse(upcoming.date).getDay()]} ${brShort(upcoming.date)} às ${upcoming.time}.` : "Crie a grade na Agenda."), "padding:4px 16px")}
 
@@ -2177,7 +2253,7 @@ views.chamada = () => {
       <div class="sec-h" style="margin:4px 0 0;flex-wrap:wrap">
         <div class="tally"><span class="pill pos">${p} presentes</span><span class="pill" style="background:var(--abs-soft);color:var(--abs)">${a} ausentes</span><span class="pill">${r.length - p - a} sem marcar</span></div>
         ${future ? `<span class="muted small">Disponível no dia da aula</span>` : `<button class="btn sm outline" data-a="allPresent" ${p + a === r.length ? "disabled" : ""}>Restantes presentes</button>`}
-        ${c.date === TODAY() ? `<button class="btn sm outline" data-a="callPhoto">${icon("camera")}Chamada pela foto</button>` : ""}
+        ${c.date === TODAY() ? `<button class="btn sm" data-a="agentOpen" data-id="${c.id}">${icon("camera")}Agente de presença</button><button class="btn sm outline" data-a="callPhoto">${icon("grid")}Pela foto do Mural</button>` : ""}
       </div>
     </div>
     <div class="panel call" style="padding:4px 12px">
@@ -3267,6 +3343,7 @@ const modalTop = () => `<div class="grab"></div><div class="sh-x"><button type="
 const AJUDA_FAQ = [
   ["Como faço a chamada?", "Abra a aba <b>Chamada</b>, escolha o dia com as setas e toque na aula. Toque em <b>P</b> para presente ou <b>A</b> para ausente. O botão <b>Restantes presentes</b> marca de uma vez todos que faltam. Tudo é salvo sozinho, a cada toque."],
   ["Como faço a chamada pela foto?", "Poste a foto do treino no <b>Mural</b> (ou toque em <b>Chamada pela foto</b> na tela da Chamada). O app procura os alunos na foto, marca quem reconheceu e, ao publicar, dá presença na aula de hoje. Toque num rosto para corrigir ou dizer quem é. Só funciona para alunos com <b>Reconhecimento facial autorizado</b> na ficha, e a foto de perfil do aluno ajuda o app a reconhecer."],
+  ["O que é o Agente de presença?", "É a chamada feita pela câmera, ao vivo. Na <b>Chamada</b> (ou no ícone de câmera da aula, no Início), toque em <b>Agente de presença</b> e deixe o celular apontado para a entrada do tatame. Cada aluno olha para a câmera por um segundo: o agente reconhece, fala o nome e marca <b>P</b>. Rosto que ele não conhece aparece em <b>Quem é?</b>: toque e diga o nome, e ele aprende. Só funciona para alunos com <b>Reconhecimento facial autorizado</b> na ficha. Nada da câmera é gravado nem enviado: tudo acontece no aparelho."],
   ["Como registro um Fato Observado (FO)?", "Na <b>Chamada</b>, toque no botão <b>±</b> ao lado do aluno. Escolha <b>FO+</b> (algo bom) ou <b>FO−</b> (algo a melhorar), a categoria, escreva uma justificativa curta e toque em <b>Registrar</b>."],
   ["Um aluno pediu para entrar. Como aceito?", "Os pedidos aparecem no <b>Início</b> e na aba <b>Alunos</b>, no bloco <b>Pedidos para entrar</b>. Toque em aceitar ou recusar. Só depois de aceito o aluno vê os dados da academia."],
   ["Como cadastro um aluno novo?", "Na aba <b>Alunos</b>, toque em <b>Novo aluno</b> e preencha os dados. Se preferir, o próprio aluno (ou o responsável) cria a conta pelo app em <b>Criar conta</b> e escolhe a sua academia. Você só aceita o pedido."],
@@ -5160,6 +5237,287 @@ function faceApplyCall(sh) {
 }
 const faceCallMsg = (n) => (n ? ` Chamada: ${n} ${n === 1 ? "presença marcada" : "presenças marcadas"}.` : "");
 
+/* ================= AGENTE DE PRESENÇA: câmera ao vivo que reconhece cada aluno e dá presença =================
+   Mesmo motor e mesmas regras da chamada pela foto: só entram alunos com "Reconhecimento facial autorizado".
+   A imagem da câmera é analisada no próprio aparelho: nada é gravado nem enviado.
+   Para evitar engano, o aluno precisa ser reconhecido em 2 quadros seguidos (3 quando a semelhança é menor).
+   Não troca marcação feita à mão: quem está "A" aparece para a equipe trocar com um toque. */
+const AG_W = 640, AG_EVERY = 300, AG_WINDOW = 4000;
+var agent = null;
+const agClass = () => (agent ? db.classes.find((c) => c.id === agent.cid) : null);
+const agRec = () => (db.attendance[agent.cid] = db.attendance[agent.cid] || {});
+const AG_KIND = { ok: ["Presente", "ok"], ja: ["Já estava presente", ""], fora: ["Não é desta turma", "warn"], ausente: ["Ausente · toque p/ presente", "warn"], desfeito: ["Desfeito", ""] };
+
+const AG_FLASH = { ok: "Presença confirmada", ja: "Já estava presente", fora: "Não é desta turma", ausente: "Estava marcado como ausente" };
+function agentOpen(cid) {
+  if (!canTeach()) return toast(TEACH_ONLY);
+  const c = classesOn(TODAY()).find((x) => x.id === cid);
+  if (!c) return toast("O agente de presença funciona nas aulas de hoje.");
+  if (agent) agentClose(true);
+  const el = document.createElement("div");
+  el.id = "agent"; el.className = "ag";
+  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Agente de presença");
+  document.body.appendChild(el);
+  document.documentElement.classList.add("ag-open");
+  let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+  agent = { cid, el, ac, status: "load", msg: "", facing: "user", sound: true, paused: false, stream: null, timer: null, busy: false,
+    hits: {}, seen: {}, done: [], unknown: [], ignore: [], last: null, pick: null, undo: null, learned: {}, boxes: [], wake: null };
+  el.addEventListener("click", agentClick);
+  agentPaint(true);
+  if (!rosterFor(c).some((s) => s.faceOk)) { agent.status = "noconsent"; return agentPaint(); }
+  (async () => {
+    const a = agent;
+    try {
+      await faceLoad(); if (agent !== a) return;
+      a.status = "refs"; agentPaint();
+      await faceRefs(); if (agent !== a) return;
+      await agentCamera();
+    } catch (e) { if (agent !== a) return; agentStop(); a.status = "err"; a.msg = (e && e.message) || ""; agentPaint(); }
+  })();
+}
+async function agentCamera() {
+  const a = agent;
+  agentStop();
+  a.status = "cam"; a.boxes = []; agentPaint();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("este navegador não libera a câmera para o app");
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: a.facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+  catch (e) { throw new Error(e && e.name === "NotAllowedError" ? "a câmera não foi liberada. Toque no cadeado ao lado do endereço e permita a câmera" : "não deu para abrir a câmera"); }
+  if (agent !== a) { stream.getTracks().forEach((t) => t.stop()); return; }
+  a.stream = stream;
+  const v = a.el.querySelector("video");
+  v.srcObject = stream;
+  try { await v.play(); } catch (e) { /* alguns navegadores tocam sozinhos */ }
+  a.status = "run"; agentPaint();
+  try { if (navigator.wakeLock) a.wake = await navigator.wakeLock.request("screen"); } catch (e) { a.wake = null; }
+  agentLoop();
+}
+function agentStop() {
+  const a = agent; if (!a) return;
+  clearTimeout(a.timer); a.timer = null;
+  if (a.stream) a.stream.getTracks().forEach((t) => t.stop());
+  a.stream = null;
+  if (a.wake) { a.wake.release().catch(() => {}); a.wake = null; }
+}
+function agentClose(silent) {
+  const a = agent; if (!a) return;
+  agentStop();
+  const n = a.done.filter((d) => d.kind === "ok").length;
+  a.el.remove();
+  document.documentElement.classList.remove("ag-open");
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) { /* sem voz */ }
+  if (a.ac && a.ac.state !== "closed") a.ac.close().catch(() => {});
+  agent = null;
+  if (!silent) { render(); if (n) toast(`Agente de presença: ${n} ${n === 1 ? "presença marcada" : "presenças marcadas"}.`); }
+}
+function agentLoop() { const a = agent; if (!a) return; clearTimeout(a.timer); a.timer = setTimeout(agentTick, AG_EVERY); }
+async function agentTick() {
+  const a = agent;
+  if (!a || a.status !== "run") return;
+  const v = a.el.querySelector("video");
+  if (a.paused || document.hidden || a.busy || !v || v.readyState < 2 || !v.videoWidth) return agentLoop();
+  a.busy = true;
+  try {
+    const k = Math.min(1, AG_W / v.videoWidth);
+    const cv = a.cv || (a.cv = document.createElement("canvas"));
+    cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+    cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+    const dets = await faceapi.detectAllFaces(cv, faceOpts(0.5, 20)).withFaceLandmarks().withFaceDescriptors();
+    if (agent === a && !a.paused) agentSee(dets, cv, k);
+  } catch (e) { /* um quadro ruim: segue para o próximo */ }
+  a.busy = false;
+  if (agent === a) agentLoop();
+}
+/* o que o agente viu neste quadro */
+function agentSee(dets, cv, k) {
+  const a = agent, now = Date.now();
+  const m = faceMatch(dets.map((d) => d.descriptor));
+  a.boxes = dets.map((d, i) => { const b = d.detection.box, r = m[i]; return { x: b.x / k, y: b.y / k, w: b.width / k, h: b.height / k, sid: r ? r.sid : "" }; });
+  let changed = false;
+  dets.forEach((d, i) => {
+    const r = m[i], b = d.detection.box;
+    if (r) {
+      if (a.seen[r.sid]) return;
+      const h = (a.hits[r.sid] = (a.hits[r.sid] || []).filter((t) => now - t < AG_WINDOW));
+      h.push(now);
+      if (h.length >= (r.dist < FACE_SURE ? 2 : 3)) { agentMark(r.sid, { dist: r.dist, desc: d.descriptor, thumb: faceThumb(cv, b) }); changed = true; }
+    } else if (d.detection.score > 0.75 && b.width >= 40) { if (agentUnknown(d.descriptor, cv, b)) changed = true; }
+  });
+  if (changed) agentPaint(); else { agentBoxes(); agentFlash(); }
+}
+function agentLearn(sid, desc) {
+  if (!faceAllowed().some((s) => s.id === sid)) return;
+  const st = faceStore(), e = (st[sid] = st[sid] || { sig: "", ref: null, got: [] });
+  const d = faceRound(desc);
+  e.got = (e.got || []).concat([d]).slice(-FACE_KEEP);
+  agent.learned[sid] = d;
+  faceStoreSave();
+}
+function agentUnlearn(sid) {
+  const d = agent.learned[sid]; if (!d) return;
+  const e = faceStore()[sid];
+  if (e && e.got) e.got = e.got.filter((x) => x !== d);
+  delete agent.learned[sid];
+  faceStoreSave();
+}
+/* reconheceu (ou a equipe disse quem é): marca presença se for desta turma e ainda não tiver marcação */
+function agentMark(sid, o) {
+  const a = agent, s = student(sid), c = agClass();
+  if (!s || !c) return;
+  a.seen[sid] = true;
+  const rec = agRec(), inRoster = rosterFor(c).some((x) => x.id === sid);
+  let kind;
+  if (!inRoster) kind = "fora";
+  else if (rec[sid] === "P") kind = "ja";
+  else if (rec[sid] === "A") kind = "ausente";
+  else { rec[sid] = "P"; kind = "ok"; persist(); }
+  if (o.manual || o.dist < FACE_SURE) agentLearn(sid, o.desc);
+  a.done = [{ sid, kind, thumb: o.thumb, at: Date.now() }].concat(a.done.filter((d) => d.sid !== sid));
+  a.last = { sid, kind, at: Date.now() };
+  a.unknown = a.unknown.filter((u) => faceDist(u.desc, o.desc) > 0.45);
+  agentSay(kind, s);
+}
+/* rosto que não é de nenhum aluno autorizado: aparece em "Quem é?" depois de 3 quadros */
+function agentUnknown(desc, cv, box) {
+  const a = agent, now = Date.now();
+  if (a.ignore.some((x) => faceDist(x, desc) < 0.45)) return false;
+  const u = a.unknown.find((x) => faceDist(x.desc, desc) < 0.45);
+  if (u) { u.at = now; u.n++; if (u.n === 3 || u.n % 15 === 0) { u.thumb = faceThumb(cv, box); return true; } return false; }
+  a.unknown.unshift({ id: uid(), desc: faceRound(desc), thumb: faceThumb(cv, box), at: now, n: 1 });
+  a.unknown = a.unknown.slice(0, 10);
+  return false;
+}
+function agentBeep(good) {
+  const ac = agent && agent.ac; if (!ac || ac.state === "closed") return;
+  try {
+    if (ac.state === "suspended") ac.resume().catch(() => {});
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = "sine"; o.frequency.setValueAtTime(good ? 880 : 440, t); if (good) o.frequency.setValueAtTime(1320, t + 0.09);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.25);
+  } catch (e) { /* sem som */ }
+}
+function agentSay(kind, s) {
+  if (!agent.sound || kind === "ja") return;
+  agentBeep(kind === "ok");
+  const nm = display(s);
+  const t = kind === "ok" ? `Oss, ${nm}! Presença confirmada.` : kind === "fora" ? `${nm} não é desta turma.` : `${nm} estava marcado como ausente.`;
+  if (!("speechSynthesis" in window)) return;
+  try { const u = new SpeechSynthesisUtterance(t); u.lang = "pt-BR"; u.rate = 1.05; const v = stVoice(); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* sem voz */ }
+}
+
+/* ---------- tela ---------- */
+function agentPaint(full) {
+  const a = agent; if (!a) return;
+  if (full) a.el.innerHTML = `<header class="ag-top" id="agTop"></header><div class="ag-cam"><video playsinline muted autoplay></video><div class="ag-layer" id="agLayer"></div><div class="ag-flash-box" id="agFlash"></div><div class="ag-msg" id="agMsg"></div></div><section class="ag-panel" id="agPanel"></section>`;
+  a.el.classList.toggle("mirror", a.facing === "user");
+  const c = agClass(), roster = c ? rosterFor(c) : [], rec = c ? agRec() : {};
+  const p = roster.filter((s) => rec[s.id] === "P").length;
+  a.el.querySelector("#agTop").innerHTML = `<button class="ag-x" data-ag="close" aria-label="Fechar o agente">${icon("close", "")}</button>
+    <div class="grow"><b>Agente de presença</b><small>${c ? `${c.time} · ${esc(c.technique)} · ${c.aud}` : ""}</small></div>
+    <span class="ag-count" aria-label="${p} presentes de ${roster.length}">${p}/${roster.length}</span>`;
+  const m = a.el.querySelector("#agMsg");
+  const box = (title, text, extra = "") => `<div><b>${title}</b><p>${text}</p>${extra}</div>`;
+  m.innerHTML = a.status === "load" ? box(`<span class="lg-spin" aria-hidden="true"></span>Preparando o agente…`, "Na primeira vez ele baixa o reconhecimento (uns 13 MB). Depois fica guardado no aparelho.")
+    : a.status === "refs" ? box(`<span class="lg-spin" aria-hidden="true"></span>Estudando as fotos dos alunos…`, "Só um instante.")
+    : a.status === "cam" ? box(`<span class="lg-spin" aria-hidden="true"></span>Abrindo a câmera…`, "Se o navegador perguntar, toque em <b>Permitir</b>.")
+    : a.status === "err" ? box("Não deu para começar", `${esc(a.msg ? a.msg.charAt(0).toUpperCase() + a.msg.slice(1) : "Tente de novo.")}.`, `<button class="btn sm" data-ag="retry">${icon("restore")}Tentar de novo</button>`)
+    : a.status === "noconsent" ? box("Ninguém desta turma tem reconhecimento autorizado", "Com a autorização do aluno (ou do responsável), o Professor marca <b>Reconhecimento facial autorizado</b> na ficha: Alunos › lápis. Até lá, faça a chamada à mão.", `<button class="btn sm" data-ag="close">Voltar para a chamada</button>`)
+    : a.paused ? box("Agente pausado", "Toque em Continuar para ele voltar a olhar a câmera.") : "";
+  m.hidden = !m.innerHTML;
+  agentBoxes(); agentFlash();
+  a.el.querySelector("#agPanel").innerHTML = agentPanel(roster, rec);
+}
+function agentFlash() {
+  const a = agent, f = a.el.querySelector("#agFlash"); if (!f) return;
+  const l = a.last && Date.now() - a.last.at < 3500 ? a.last : null, s = l ? student(l.sid) : null;
+  const html = s ? `<div class="ag-flash ${l.kind === "ok" ? "" : "warn"}">${icon(l.kind === "ok" ? "ok" : "x", "")}<span><b>${esc(display(s))}</b> ${esc(AG_FLASH[l.kind])}</span></div>` : "";
+  if (f.dataset.k !== (l ? l.sid + l.at : "")) { f.innerHTML = html; f.dataset.k = l ? l.sid + l.at : ""; }
+}
+function agentBoxes() {
+  const a = agent, v = a.el.querySelector("video"), L = a.el.querySelector("#agLayer");
+  if (!v || !L) return;
+  if (a.status !== "run" || a.paused || !v.videoWidth) { L.innerHTML = ""; return; }
+  const cw = v.clientWidth, ch = v.clientHeight, sc = Math.max(cw / v.videoWidth, ch / v.videoHeight);
+  const ox = (cw - v.videoWidth * sc) / 2, oy = (ch - v.videoHeight * sc) / 2, mir = a.facing === "user";
+  L.innerHTML = a.boxes.map((b) => {
+    const w = b.w * sc, h = b.h * sc, y = oy + b.y * sc; let x = ox + b.x * sc; if (mir) x = cw - x - w;
+    const s = b.sid ? student(b.sid) : null;
+    return `<div class="ag-box ${s ? "ok" : ""}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${w.toFixed(0)}px;height:${h.toFixed(0)}px"><span>${s ? esc(display(s)) : "?"}</span></div>`;
+  }).join("");
+}
+function agentPanel(roster, rec) {
+  const a = agent;
+  const okList = roster.filter((s) => s.faceOk), st = faceStore();
+  const noRef = okList.filter((s) => { const e = st[s.id]; return !e || (!e.ref && !(e.got || []).length); });
+  const semAut = roster.length - okList.length;
+  const p = roster.filter((s) => rec[s.id] === "P").length;
+  const bar = `<div class="ag-prog"><span style="width:${roster.length ? (p * 100) / roster.length : 0}%"></span></div>`;
+  if (a.pick) {
+    const u = a.unknown.find((x) => x.id === a.pick);
+    if (u) {
+      const opts = okList.filter((s) => !a.seen[s.id]).sort((x, y) => Number(rec[x.id] === "P") - Number(rec[y.id] === "P") || display(x).localeCompare(display(y)));
+      return `<div class="ag-pick"><img src="${u.thumb}" alt=""><div><b>Quem é?</b><small>O agente aprende e reconhece nas próximas vezes.</small></div></div>
+        <div class="ag-chips">${opts.map((s) => `<button class="ag-chip" data-ag="pick" data-id="${s.id}">${esc(display(s))}</button>`).join("") || `<span class="muted small">Todos os alunos autorizados desta turma já foram reconhecidos.</span>`}</div>
+        <div class="ag-row"><button class="ag-btn" data-ag="notStudent">Não é aluno</button><button class="ag-btn" data-ag="cancelPick">Cancelar</button></div>
+        <p class="ag-note">Só aparecem alunos desta turma com reconhecimento facial autorizado.</p>`;
+    }
+    a.pick = null;
+  }
+  const undo = a.undo ? student(a.undo) : null;
+  const shownUnknown = a.unknown.filter((u) => u.n >= 3);
+  return `${undo ? `<div class="ag-undo"><span>Desfazer a presença de <b>${esc(display(undo))}</b>?</span><button class="ag-btn" data-ag="undoYes">Desfazer</button><button class="ag-btn" data-ag="undoNo">Manter</button></div>` : ""}
+    <div class="ag-sum"><b>${p} de ${roster.length} presentes</b><span>${a.status === "run" && !a.paused ? "Peça para cada aluno olhar para a câmera por um segundo." : ""}</span></div>${bar}
+    ${shownUnknown.length ? `<h3 class="ag-h">Quem é? <small>Toque no rosto e diga o nome</small></h3><div class="ag-strip">${shownUnknown.map((u) => `<button class="ag-face unk" data-ag="unk" data-id="${u.id}"><img src="${u.thumb}" alt=""><span>Quem é?</span></button>`).join("")}</div>` : ""}
+    ${a.done.length ? `<h3 class="ag-h">Reconhecidos <small>Toque para desfazer ou trocar</small></h3><div class="ag-strip">${a.done.map((d) => { const s = student(d.sid); if (!s) return ""; const [lbl, cls] = AG_KIND[d.kind]; return `<button class="ag-face ${cls}" data-ag="item" data-id="${d.sid}"><img src="${d.thumb}" alt=""><span><b>${esc(display(s))}</b><small>${esc(lbl)}</small></span></button>`; }).join("")}</div>` : ""}
+    ${noRef.length ? `<p class="ag-note">${noRef.length} ${noRef.length === 1 ? "aluno autorizado ainda não tem" : "alunos autorizados ainda não têm"} foto de referência (${esc(noRef.slice(0, 4).map(display).join(", "))}${noRef.length > 4 ? "…" : ""}). Quando aparecerem, toque em <b>Quem é?</b>.</p>` : ""}
+    ${semAut ? `<p class="ag-note">${semAut} ${semAut === 1 ? "aluno da turma não tem" : "alunos da turma não têm"} reconhecimento autorizado: marque à mão na chamada.</p>` : ""}
+    <div class="ag-row">
+      ${a.status === "run" ? `<button class="ag-btn" data-ag="pause">${icon(a.paused ? "play" : "pause", "")}${a.paused ? "Continuar" : "Pausar"}</button>` : ""}
+      ${a.status === "run" ? `<button class="ag-btn" data-ag="flip">${icon("restore", "")}Trocar câmera</button>` : ""}
+      <button class="ag-btn" data-ag="sound" aria-pressed="${a.sound}">${icon(a.sound ? "volume" : "volumeOff", "")}${a.sound ? "Som ligado" : "Som desligado"}</button>
+      <button class="ag-btn main" data-ag="close">${icon("ok", "")}Concluir</button>
+    </div>`;
+}
+function agentClick(e) {
+  const el = e.target.closest("[data-ag]"); if (!el || !agent) return;
+  e.stopPropagation();
+  const a = agent, act = el.dataset.ag, id = el.dataset.id;
+  switch (act) {
+    case "close": agentClose(); return;
+    case "retry": a.status = "load"; agentPaint(); agentClose(true); agentOpen(a.cid); return;
+    case "pause": a.paused = !a.paused; a.hits = {}; break;
+    case "flip": a.facing = a.facing === "user" ? "environment" : "user"; agentCamera().catch((err) => { if (agent !== a) return; a.status = "err"; a.msg = err.message; agentPaint(); }); return;
+    case "sound": a.sound = !a.sound; if (!a.sound) { try { speechSynthesis.cancel(); } catch (x) { /* sem voz */ } } break;
+    case "unk": a.pick = id; a.undo = null; break;
+    case "cancelPick": a.pick = null; break;
+    case "notStudent": { const u = a.unknown.find((x) => x.id === a.pick); if (u) { a.ignore.push(u.desc); a.unknown = a.unknown.filter((x) => x !== u); } a.pick = null; break; }
+    case "pick": {
+      const u = a.unknown.find((x) => x.id === a.pick); a.pick = null;
+      if (!u) break;
+      a.unknown = a.unknown.filter((x) => x !== u);
+      delete a.seen[id];
+      agentMark(id, { manual: true, desc: u.desc, thumb: u.thumb, dist: 0 });
+      break;
+    }
+    case "item": {
+      const d = a.done.find((x) => x.sid === id); if (!d) break;
+      if (d.kind === "ok") { a.undo = id; a.pick = null; }
+      else if (d.kind === "ausente") { agRec()[id] = "P"; d.kind = "ok"; persist(); a.last = { sid: id, kind: "ok", at: Date.now() }; agentSay("ok", student(id)); }
+      break;
+    }
+    case "undoNo": a.undo = null; break;
+    case "undoYes": {
+      const d = a.done.find((x) => x.sid === a.undo);
+      if (d && d.kind === "ok") { const rec = agRec(); if (rec[d.sid] === "P") delete rec[d.sid]; d.kind = "desfeito"; agentUnlearn(d.sid); persist(); }
+      a.undo = null; break;
+    }
+  }
+  agentPaint();
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && agent) { e.stopPropagation(); if (agent.pick || agent.undo) { agent.pick = agent.undo = null; agentPaint(); } else agentClose(); } }, true);
+window.addEventListener("resize", () => { if (agent) agentBoxes(); });
+
 /* Vídeo do Mural: lê duração e tira uma capa (primeiro segundo) */
 function videoInfo(file) {
   return new Promise((res, rej) => {
@@ -5462,6 +5820,7 @@ document.addEventListener("click", (e) => {
       sh.facePick = null; facePaint();
       break;
     }
+    case "agentOpen": agentOpen(id || state.callClass); break;
     case "callPhoto": if (canTeach()) openSheet({ kind: "post", photo: "", caption: "", tags: [], markCall: true, callClass: state.callClass }); break;
     case "tagAll": state.sheet.tags = myStudents().filter((s) => s.active).map((s) => s.id); render(); break;
     case "tagNone": state.sheet.tags = []; render(); break;
