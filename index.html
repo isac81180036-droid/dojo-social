@@ -5073,6 +5073,7 @@ function faceWipe() {
   if (typeof face !== "undefined" && face) { face.store = null; face.storePid = ""; }
   try { Object.keys(localStorage).filter((k) => k.indexOf("dojo-rostos-") === 0).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* sem acesso ao armazenamento */ }
 }
+if (!FACE_ATIVO) faceWipe(); /* desligado: apaga rostos já guardados neste aparelho */
 const faceRound = (d) => Array.from(d, (x) => Math.round(x * 10000) / 10000);
 const faceDist = (a, b) => { let s = 0; for (let i = 0; i < 128; i++) { const t = a[i] - b[i]; s += t * t; } return Math.sqrt(s); };
 const photoSig = (p) => (p ? p.length + ":" + p.slice(-32) : "");
