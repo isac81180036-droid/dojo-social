@@ -4177,9 +4177,9 @@ const DF_PLANOS = [
   { id: "marrom", nome: "Faixa Marrom", ate: 250, preco: 11990, cor: "#7C2D12" },
   { id: "preta", nome: "Faixa Preta", ate: null, preco: 17990, cor: "#0A0A0A" }
 ];
-/* Pagamento pelo Asaas (Edge Function asaas-assinar). Enquanto o isac não liga em produção,
-   só abre com ?pagamento=teste no endereço (modo sandbox: nada é cobrado de verdade). */
-const DF_PAY = { ativo: CLOUD && /[?&]pagamento=teste\b/.test(location.search) };
+/* Pagamento pelo Asaas (Edge Function asaas-assinar), ligado para todos na nuvem.
+   7 dias grátis com cartão cadastrado; a primeira cobrança vem no 8º dia. */
+const DF_PAY = { ativo: CLOUD };
 var bill = { loaded: false, busy: false, data: null };
 async function billLoad(force) {
   if (!DF_PAY.ativo || (bill.loaded && !force) || bill.busy) return;
