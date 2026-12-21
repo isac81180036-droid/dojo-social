@@ -541,6 +541,13 @@
   .fin-nav b::first-letter { text-transform: uppercase; }
   .fin-nav small { color: var(--muted); font-size: 13px; }
   .fin-alert { display: flex; align-items: center; gap: 12px; background: var(--lilac-soft); color: var(--lilac-ink); border-radius: 20px; padding: 14px 16px; }
+  .pixv { text-align: center; }
+  .pixv-val { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 2px; }
+  .pixv-qr { display: block; width: 220px; height: 220px; margin: 14px auto 6px; background: #fff; border-radius: 18px; padding: 10px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); image-rendering: pixelated; }
+  .pixv-code { display: block; width: 100%; margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; background: var(--lilac-soft); color: inherit; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; text-align: left; max-height: 64px; overflow: hidden; border: 0; }
+  .pixv-btns { display: grid; gap: 10px; margin-top: 14px; }
+  .pixv-btns .btn { width: 100%; }
+  .pixv-load { padding: 40px 0; }
   .fin-alert svg.i { width: 24px; height: 24px; flex: none; fill: currentColor; }
   .fin-alert b { display: block; color: var(--ink); font-size: 15px; }
   .fin-alert .grow { font-size: 14px; line-height: 1.4; min-width: 0; }
@@ -3653,6 +3660,7 @@ function render(focusId) {
   }
   sheetRoot.innerHTML = state.sheet && (state.user || state.sheet.kind === "opcoes" || state.sheet.kind === "novaSenha" || state.sheet.kind === "esqueci") ?`<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-modal="true">${sheets[state.sheet.kind]()}</div></div>` : "";
   if (state.user && !introOpen) setTimeout(maybeShowIntro, 400);
+  if (state.user && !pixVenc.shown) setTimeout(pixMaybe, 900);
   if (CLOUD) hydrateVideos();
   if (focusId) {
     const el = document.getElementById(focusId);
@@ -4193,6 +4201,77 @@ async function billCall(body) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "Não deu para falar com o pagamento. Tente de novo.");
   return j;
+}
+/* ================= MENSALIDADE VENCIDA: POP-UP COM O PIX (igual ao Cardápio Web) =================
+   Sempre que o Professor abre o app com a mensalidade do Dojo Fácil vencida (status "atrasado"),
+   aparece um pop-up com o QR Code do Pix, o código copia e cola e o link de pagamento.
+   Tudo vem do Asaas pela Edge Function asaas-pix (a chave do Asaas fica só no servidor).
+   Fechar esconde até a próxima vez que o app abrir. */
+var pixVenc = { busy: false, data: null, err: "", shown: false };
+async function pixLoad() {
+  if (pixVenc.busy) return;
+  pixVenc.busy = true; pixVenc.err = ""; render();
+  try {
+    const tok = await accessToken();
+    const r = await fetch(`${BASE}/functions/v1/asaas-pix`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: "{}" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Não deu para buscar o Pix agora.");
+    pixVenc.data = j;
+  } catch (e) { pixVenc.err = e.message || "Não deu para buscar o Pix agora."; }
+  pixVenc.busy = false;
+  if (pixVenc.data && pixVenc.data.aberto === false && state.sheet && state.sheet.kind === "pixVenc") { state.sheet = null; billLoad(true); return; }
+  render();
+}
+function pixMaybe() {
+  if (pixVenc.shown || state.sheet || introOpen || !state.user || !DF_PAY.ativo || !isMestre() || isAdmin()) return;
+  if (!bill.loaded) { billLoad(); return; }
+  if (!bill.data || bill.data.status !== "atrasado") return;
+  pixVenc.shown = true; state.sheet = { kind: "pixVenc" }; pixLoad();
+}
+const pixDate = (d) => (d ? String(d).slice(0, 10).split("-").reverse().join("/") : "");
+const pixLink = () => { const l = (pixVenc.data && pixVenc.data.link) || (bill.data && bill.data.invoice_url) || ""; return /^https:\/\//.test(l) ? l : ""; };
+function pixCopy(text, okMsg) {
+  if (!text) return;
+  const fallback = () => { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} t.remove(); toast(ok ? okMsg : "Não deu para copiar. Segure o texto para copiar."); };
+  try { navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback); } catch (e) { fallback(); }
+}
+sheets.pixVenc = () => {
+  const d = pixVenc.data, b = bill.data || {}, link = pixLink();
+  const plano = (DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "";
+  const head = `${modalTop()}<div class="pixv">
+    <h2 class="modal-h">Mensalidade vencida</h2>
+    <p class="modal-p">Dojo Fácil${plano ? ` · ${esc(plano)}` : ""}${d && d.vencimento ? ` · venceu em ${esc(pixDate(d.vencimento))}` : b.next_due ? ` · venceu em ${esc(pixDate(b.next_due))}` : ""}</p>`;
+  const linkBtns = link ? `<button type="button" class="btn outline" data-a="pixLinkCopy">${icon("copy", "")}Copiar link de pagamento</button>
+      <a class="btn outline" href="${esc(link)}" target="_blank" rel="noopener">Abrir página de pagamento</a>` : "";
+  if (pixVenc.busy && !d) return `${head}<p class="muted pixv-load">Buscando o Pix no Asaas…</p></div>`;
+  if (pixVenc.err && !d) return `${head}<p class="muted" style="margin:18px 0 4px">${esc(pixVenc.err)}</p>
+    <div class="pixv-btns"><button type="button" class="btn" data-a="pixRetry">Tentar de novo</button>${linkBtns}<button type="button" class="link small" data-a="closeSheet">Lembrar depois</button></div></div>`;
+  const qrOk = d && typeof d.qr === "string" && /^[A-Za-z0-9+/=]+$/.test(d.qr);
+  return `${head}
+    ${d && d.valor ? `<div class="pixv-val">${brl(Math.round(Number(d.valor) * 100))}</div>` : ""}
+    ${qrOk ? `<img class="pixv-qr" src="data:image/png;base64,${d.qr}" alt="QR Code do Pix da mensalidade" width="220" height="220">
+      <p class="muted small" style="margin:0">Abra o app do banco, escolha Pix e aponte a câmera para o QR Code.</p>` : `<p class="muted small" style="margin:14px 0 0">O Pix não está disponível para esta cobrança. Pague pelo link.</p>`}
+    ${d && d.copiaCola ? `<button type="button" class="pixv-code" data-a="pixCodeCopy" aria-label="Copiar código Pix">${esc(d.copiaCola)}</button>` : ""}
+    <div class="pixv-btns">
+      ${d && d.copiaCola ? `<button type="button" class="btn" data-a="pixCodeCopy">${icon("copy", "")}Copiar código Pix</button>` : ""}
+      ${linkBtns}
+      <button type="button" class="btn outline" data-a="pixPaid">Já paguei</button>
+      <button type="button" class="link small" data-a="closeSheet">Lembrar depois</button>
+    </div>
+    <p class="muted small" style="margin:12px 0 0">O pagamento é confirmado pelo Asaas em poucos segundos. Seu acesso continua normal.</p>
+  </div>`;
+};
+function pixClick(a) {
+  if (a === "pixCodeCopy") return pixCopy(pixVenc.data && pixVenc.data.copiaCola, "Código Pix copiado. Cole no app do banco.");
+  if (a === "pixLinkCopy") return pixCopy(pixLink(), "Link de pagamento copiado.");
+  if (a === "pixRetry") { pixVenc.data = null; pixLoad(); return; }
+  if (a === "pixPaid") {
+    toast("Conferindo o pagamento…");
+    billLoad(true).then(() => {
+      if (bill.data && bill.data.status !== "atrasado") { state.sheet = null; render(); toast("Pagamento confirmado. Obrigado!"); }
+      else toast("Ainda não chegou a confirmação. O Pix costuma confirmar em segundos; tente de novo daqui a pouco.");
+    });
+  }
 }
 const BILL_LABEL = { cortesia: "Cortesia de 30 dias (sem cobrança)", cortesia_fim: "Sua cortesia terminou. Escolha um plano para continuar", pendente: "Aguardando cadastro do cartão", teste: "Teste grátis (cartão cadastrado)", ativo: "Assinatura ativa", atrasado: "Pagamento atrasado", cancelado: "Assinatura cancelada" };
 var payCard = { num: "", name: "", exp: "", cvv: "", done: false };
@@ -5602,6 +5681,7 @@ document.addEventListener("click", (e) => {
   if (el.dataset.toast) { toast(el.dataset.toast); return; }
   const a = el.dataset.a, id = el.dataset.id, v = el.dataset.v;
   if (a && (a.startsWith("fin") || a === "mKind" || a === "copyPix")) { finClick(a, id, v, el); return; }
+  if (a && a.startsWith("pix")) { pixClick(a); return; }
   if (a && a.startsWith("pay")) { payClick(a, id, v, el); return; }
   if (a && a.startsWith("lead")) { leadClick(a, id, v); return; }
   if (a && (a.startsWith("adm") || a.startsWith("tk"))) { admClick(a, id, v); return; }
