@@ -1949,7 +1949,7 @@ const auth = {
       <h1 class="big">Criar conta</h1>
       <p class="lead">Como você vai usar o Dojo Fácil?</p>
       <div class="stack" style="gap:12px">
-        <button class="switch-row" style="margin:0" data-a="goAuth" data-to="profile"><span class="bdg">${icon("person")}</span><span class="grow">Sou aluno<small>Ou responsável por um aluno. Escolha a academia em que treina e peça para entrar.</small></span>${chev()}</button>
+        <button class="switch-row" style="margin:0" data-a="goAuth" data-to="profile"><span class="bdg">${icon("person")}</span><span class="grow">Sou aluno<small>Ou responsável por um aluno. Você vai precisar do código da academia, que o seu Professor passa.</small></span>${chev()}</button>
         <button class="switch-row" style="margin:0" data-a="goAuth" data-to="mestre"><span class="bdg">${icon("belt")}</span><span class="grow">Sou professor ou dono de academia<small>Cadastre sua academia e aprove os alunos que pedirem para entrar.</small></span>${chev()}</button>
       </div>
       <div class="signup"><span>Já tem conta?</span><button class="link" data-a="goAuth" data-to="login">Entrar</button></div>
@@ -1960,7 +1960,7 @@ const auth = {
     <div class="screen onb">
       <div class="onb-top"><button class="sq-btn" data-a="goAuth" data-to="tipo" aria-label="Voltar">${icon("back", "")}</button></div>
       <h1 class="big">Cadastre sua academia</h1>
-      <p class="lead">Você será o Professor responsável pela academia. Os alunos vão encontrar a academia no cadastro e pedir para entrar, e você aceita ou recusa.</p>
+      <p class="lead">Você será o Professor responsável pela academia. Você cadastra os alunos pelo app ou passa o código da academia para eles pedirem para entrar, e você aceita ou recusa.</p>
       <form id="mestreForm" novalidate>
         ${mKindPicker()}
         <h2>Academia</h2>
@@ -1987,8 +1987,8 @@ const auth = {
         <button class="sq-btn" data-a="goAuth" data-to="warrior" aria-label="Voltar">${icon("back", "")}</button>
         <div class="steps" role="img" aria-label="Etapa 3 de 3"><span class="on"></span><span class="on"></span><span class="on"></span></div>
       </div>
-      <h1 class="big">Escolha sua academia</h1>
-      <p class="lead">Toque na academia em que você treina. O Professor recebe seu pedido e aprova sua entrada.</p>
+      <h1 class="big">${CLOUD ? "Código da academia" : "Escolha sua academia"}</h1>
+      <p class="lead">${CLOUD ? "Digite o código que o seu Professor passou. Ele recebe seu pedido e aprova sua entrada." : "Toque na academia em que você treina. O Professor recebe seu pedido e aprova sua entrada."}</p>
       <form id="projetoForm" novalidate>
         ${projectPicker()}
         <button class="btn" type="submit" style="margin-top:18px" ${state.reqPid ? "" : "disabled"}>Solicitar entrada</button>
@@ -2008,7 +2008,7 @@ const auth = {
         <p>${refused ? `O ${headTitle(s.pid)} de <b>${esc(p.name || "")}</b> não aceitou o pedido.` : `Seu pedido para entrar em <b>${esc(p.name || "")}</b> está com ${m ? `o ${roleLabel(m)} ${esc(m.name.split(" ")[0])}` : "o Professor"}.`}</p>
       </div>
       ${refused
-        ? `<p class="lead" style="margin-top:0">Se você treina em outra academia, escolha abaixo e peça para entrar.</p>
+        ? `<p class="lead" style="margin-top:0">Se você treina em outra academia, ${CLOUD ? "digite o código dela" : "escolha"} abaixo e peça para entrar.</p>
            ${projectPicker(s.pid)}
            <button class="btn" data-a="reRequest" style="margin-top:18px" ${state.reqPid && state.reqPid !== s.pid ? "" : "disabled"}>Pedir para entrar</button>`
         : `<p class="lead" style="margin-top:0">Assim que o Professor aceitar, o app abre para você sozinho. Pode fechar e voltar depois.</p>
@@ -2036,7 +2036,39 @@ const mestreOf = (pid) => db.staff.find((t) => t.pid === pid && t.role === "mest
 const joinableProjects = () => db.projects.filter((p) => mestreOf(p.id));
 const emailTaken = (e) => { e = (e || "").trim().toLowerCase(); return db.students.some((s) => (s.email || "").toLowerCase() === e) || db.staff.some((t) => (t.email || "").toLowerCase() === e); };
 const pendingOf = () => { if (!state.user || isStaff()) return null; const s = student(state.user.studentId); return s && s.req ? s : null; };
+/* Na nuvem o aluno não vê a lista de academias: digita o código que o Professor passou. */
+var joinCode = { val: "", busy: false, mine: null, asked: false };
+async function joinCodeFind() {
+  const el = document.getElementById("joinCodeIn"); const code = ((el && el.value) || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  joinCode.val = code;
+  if (code.length < 6) return toast("Digite o código de 6 letras e números que o seu Professor passou.");
+  if (joinCode.busy) return; joinCode.busy = true; render();
+  try {
+    const p = await rpc("project_by_code", { p_code: code }, !session);
+    if (!p || !p.id) { state.reqPid = null; toast("Não achamos academia com esse código. Confira com o seu Professor."); }
+    else {
+      const m = mapProjects([p])[0];
+      db.projects = db.projects.filter((x) => x.id !== m.id).concat([m]);
+      db.staff = db.staff.filter((t) => t.id !== "ext-" + m.id).concat(db.staff.some((t) => t.pid === m.id && t.role === "mestre" && !t.ext) ? [] : extHeads([m], null));
+      state.reqPid = m.id;
+    }
+  } catch (e) { toast("Sem conexão para buscar a academia. Tente de novo."); }
+  joinCode.busy = false; render();
+}
+function joinCodeMine() {
+  if (!CLOUD || !isMestre()) return "";
+  if (!joinCode.asked) { joinCode.asked = true; rpc("my_join_code").then((c) => { joinCode.mine = c || ""; render(); }).catch(() => { joinCode.mine = ""; }); }
+  if (!joinCode.mine) return "";
+  return `<div class="panel"><div class="row"><span class="grow"><b>Código da academia: ${esc(joinCode.mine)}</b><small>Passe este código para o aluno criar a conta dele e pedir para entrar. Você aceita ou recusa o pedido.</small></span><button class="btn sm outline" data-a="joinCodeCopy">Copiar</button></div></div>`;
+}
 function projectPicker(exclude) {
+  if (CLOUD) {
+    const p = state.reqPid && state.reqPid !== exclude ? project(state.reqPid) : null, m = p && mestreOf(p.id);
+    return `<div class="field"><label class="lbl" for="joinCodeIn">Código da academia</label><p class="hint">Peça o código ao seu Professor. São 6 letras e números.</p>
+      <div class="box">${icon("key")}<input id="joinCodeIn" placeholder="Ex.: K7M2QP" value="${esc(joinCode.val)}" maxlength="8" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></div></div>
+      <button type="button" class="btn outline" data-a="joinCodeFind" ${joinCode.busy ? "disabled" : ""}>${icon("search")}${joinCode.busy ? "Buscando…" : "Buscar academia"}</button>
+      ${p && m ? `<div class="panel" style="padding:0 16px;margin-top:14px"><div class="row"><span class="av" style="background:${p.color};color:#FFFFFF">${esc(projInitials(p.name))}</span><span class="grow">${esc(p.name)}<small>${p.city ? `${esc(p.city)} · ` : ""}${roleLabel(m)} ${esc(m.name.split(" ")[0])}</small></span><span class="pick on" aria-hidden="true">${icon("check", "")}</span></div></div>` : ""}`;
+  }
   const list = joinableProjects().filter((p) => p.id !== exclude).sort((a, b) => a.name.localeCompare(b.name));
   if (!list.length) return `<div class="panel">${empty("Nenhuma academia disponível", "Peça ao seu Professor para cadastrar a academia no Dojo Fácil.")}</div>`;
   return `<div class="panel" style="padding:0 16px" role="radiogroup" aria-label="Academias">${list.map((p) => {
@@ -2292,6 +2324,7 @@ views.alunos = () => {
     .sort((a, b) => display(a).localeCompare(display(b)));
   return `<div class="stack">
     ${pedidosGroup()}
+    ${joinCodeMine()}
     <div class="box search">${icon("search")}<input id="q" placeholder="Buscar aluno" value="${esc(state.q)}" autocomplete="off" aria-label="Buscar aluno"></div>
     <div class="sec-h" style="margin:0;flex-wrap:wrap">
       <div class="chips">${["Todos", "Adulto", "Infantil"].map((f) => `<button class="chip ${state.aud === f ? "on" : ""}" data-a="aud" data-v="${f}">${f}</button>`).join("")}</div>
@@ -3352,7 +3385,7 @@ const AJUDA_FAQ = [
   ["O que é o Agente de presença?", "É a chamada feita pela câmera, ao vivo. Na <b>Chamada</b> (ou no ícone de câmera da aula, no Início), toque em <b>Agente de presença</b> e deixe o celular apontado para a entrada do tatame. Cada aluno olha para a câmera por um segundo: o agente reconhece, fala o nome e marca <b>P</b>. Rosto que ele não conhece aparece em <b>Quem é?</b>: toque e diga o nome, e ele aprende. Só funciona para alunos com <b>Reconhecimento facial autorizado</b> na ficha. Nada da câmera é gravado nem enviado: tudo acontece no aparelho."],
   ["Como registro um Fato Observado (FO)?", "Na <b>Chamada</b>, toque no botão <b>±</b> ao lado do aluno. Escolha <b>FO+</b> (algo bom) ou <b>FO−</b> (algo a melhorar), a categoria, escreva uma justificativa curta e toque em <b>Registrar</b>."],
   ["Um aluno pediu para entrar. Como aceito?", "Os pedidos aparecem no <b>Início</b> e na aba <b>Alunos</b>, no bloco <b>Pedidos para entrar</b>. Toque em aceitar ou recusar. Só depois de aceito o aluno vê os dados da academia."],
-  ["Como cadastro um aluno novo?", "Na aba <b>Alunos</b>, toque em <b>Novo aluno</b> e preencha os dados. Se preferir, o próprio aluno (ou o responsável) cria a conta pelo app em <b>Criar conta</b> e escolhe a sua academia. Você só aceita o pedido."],
+  ["Como cadastro um aluno novo?", "Na aba <b>Alunos</b>, toque em <b>Novo aluno</b> e preencha os dados. Se preferir, passe o <b>código da academia</b> (ele aparece no alto da aba Alunos): o aluno ou o responsável cria a conta em <b>Criar conta</b>, digita o código e você só aceita o pedido."],
   ["O aluno esqueceu a senha ou trocou de celular", "Abra o aluno na aba <b>Alunos</b>, toque no lápis (<b>Editar</b>) e em <b>Liberar novo acesso</b>. Depois peça para ele entrar em <b>Primeiro acesso</b> com o mesmo e-mail e criar uma senha nova. Vale também para alguém da equipe, pela tela <b>Equipe</b>."],
   ["Como monto a grade da semana?", "Na aba <b>Agenda</b>, toque em <b>Nova aula</b> para cada horário. Para repetir a semana passada inteira, use <b>Copiar semana anterior</b>."],
   ["Como gradúo um aluno?", "Vá em <b>Mais › Graduação</b>. O painel mostra quem já cumpriu os critérios (presença, tempo na faixa e saldo de FO). Toque em <b>Graduar</b> ao lado do aluno e confirme."],
@@ -5842,6 +5875,8 @@ document.addEventListener("click", (e) => {
     case "excluirConta": if (state.user && !isStaff()) openSheet({ kind: "excluirConta" }); break;
     case "introReplay": openIntro(null, true); break;
     case "pickProj": state.reqPid = v; render(); break;
+    case "joinCodeFind": joinCodeFind(); break;
+    case "joinCodeCopy": if (joinCode.mine) pixCopy(joinCode.mine, "Código copiado."); break;
     case "refreshReq": pull(); toast("Conferindo se o Professor já respondeu…"); break;
     case "reRequest": {
       const s = pendingOf();
@@ -6001,7 +6036,7 @@ document.addEventListener("submit", (e) => {
   /* Aluno escolheu o projeto: o pedido fica pendente até o Mestre daquele projeto aceitar */
   if (id === "projetoForm") {
     if (CLOUD) {
-      if (!state.reqPid || !mestreOf(state.reqPid)) return toast("Toque na academia em que você treina.");
+      if (!state.reqPid || !mestreOf(state.reqPid)) return toast(CLOUD ? "Digite o código da academia e toque em Buscar academia." : "Toque na academia em que você treina.");
       (async () => {
         if (!(await ensureSession(state.email, state.password))) return;
         try {
@@ -6011,7 +6046,7 @@ document.addEventListener("submit", (e) => {
       })();
       return;
     }
-    if (!state.reqPid || !mestreOf(state.reqPid)) return toast("Toque na academia em que você treina.");
+    if (!state.reqPid || !mestreOf(state.reqPid)) return toast(CLOUD ? "Digite o código da academia e toque em Buscar academia." : "Toque na academia em que você treina.");
     if (emailTaken(state.email)) return toast("Este e-mail já tem conta. Volte e entre.");
     const s = { id: "s" + uid(), pid: state.reqPid, first: state.firstName.trim(), last: state.lastName.trim(), nick: state.nickname.trim(), birth: brToIso(state.birthDate), kid: state.isKid, belt: state.belt, degrees: state.degrees, lastGrad: brToIso(state.lastGrad), joined: TODAY(), kimono: "", school: "", social: "", guardian: state.guardian, phone: state.phone, email: state.email.trim(), active: false, req: "pendente", reqAt: new Date().toISOString() };
     db.students.push(s);
