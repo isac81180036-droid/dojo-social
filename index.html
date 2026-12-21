@@ -6030,7 +6030,6 @@ document.addEventListener("submit", (e) => {
     if (!state.nickname.trim()) return toast("Escolha um nome de guerra.");
     if (state.lastGrad.length < 10) return toast("Preencha a data da última graduação (DD/MM/AAAA).");
     state.screen = "projeto"; render(); window.scrollTo(0, 0);
-    if (CLOUD) loadProjectList();
     return;
   }
   /* Aluno escolheu o projeto: o pedido fica pendente até o Mestre daquele projeto aceitar */
