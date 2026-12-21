@@ -4342,7 +4342,7 @@ views.assinatura = () => {
       <h2>${n} ${n === 1 ? "aluno ativo" : "alunos ativos"}</h2>
       <p>O plano acompanha o tamanho da sua turma: quanto mais alunos, maior o plano. Indicamos a ${rec.nome}.</p>
     </div>
-    ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(BILL_LABEL[b.status] || b.status)}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · próximo vencimento ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<a class="btn sm" href="${esc(b.invoice_url)}" target="_blank" rel="noopener">Pagar</a>` : ""}</div>${b.status !== "cancelado" ? `<button class="link small" data-a="payCancel">Cancelar assinatura</button>` : ""}</div>` : ""}
+    ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(BILL_LABEL[b.status] || b.status)}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · próximo vencimento ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span></div>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<a class="btn" style="margin-top:12px" href="${esc(b.invoice_url)}" target="_blank" rel="noopener">${icon("qr")}Pagar fatura · Pix, boleto ou cartão</a><p class="muted small" style="margin:8px 0 0;line-height:1.5">Abre a página segura do Asaas. Lá você escolhe Pix, boleto ou cartão. Depois de pagar, volte aqui: o app marca como pago sozinho.</p>` : ""}${b.status !== "cancelado" ? `<button class="link small" style="margin-top:10px" data-a="payCancel">Cancelar assinatura</button>` : ""}</div>` : ""}
     <div class="df-plans" role="radiogroup" aria-label="Planos do Dojo Fácil">
       ${DF_PLANOS.map((p) => {
         const ok = dfFits(p, n), on = p.id === sel.id;
@@ -4365,7 +4365,7 @@ views.assinatura = () => {
       <li>${icon("check", "")}Mural com fotos e vídeos do treino</li>
       <li>${icon("check", "")}Equipe ilimitada: professores, instrutores e monitores</li>
     </ul></div>
-    <button class="btn" data-a="payGo" ${free ? "disabled" : ""}>${free ? "" : `Continuar com ${sel.nome} · ${brl(sel.preco)}/mês`}</button>
+    ${b && ["teste", "ativo", "atrasado"].includes(b.status) && b.plan === sel.id ? `<p class="muted small" style="text-align:center;margin:0">Este é o seu plano atual. Para trocar, toque em outro plano acima.</p>` : `<button class="btn" data-a="payGo">${b && ["teste", "ativo", "atrasado"].includes(b.status) ? `Mudar para ${sel.nome} · ${brl(sel.preco)}/mês` : `Continuar com ${sel.nome} · ${brl(sel.preco)}/mês`}</button>`}
     ${locked ? `<button class="df-lock-out" data-a="logout">Sair da conta</button>` : ""}
   </div>`;
 };
@@ -4403,7 +4403,7 @@ document.addEventListener("submit", async (e) => {
   try {
     const j = await billCall({ acao: "assinar", plano: state.payPlan, nome, cpfCnpj: doc, volta: location.origin + location.pathname });
     if (j.url) { if (win) win.location = j.url; else location.href = j.url; } else if (win) win.close();
-    toast(j.url ? "Cadastre o cartão na página do Asaas." : "Plano trocado.");
+    toast(j.url ? "Abrimos a fatura do Asaas. Lá você paga com Pix, boleto ou cartão." : "Plano trocado.");
     state.payStep = ""; await billLoad(true);
   } catch (err) { if (win) win.close(); toast(err.message); }
   state.payBusy = false; render();
