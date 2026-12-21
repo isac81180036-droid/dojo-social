@@ -4187,7 +4187,8 @@ const DF_PLANOS = [
 ];
 /* Pagamento pelo Asaas (Edge Function asaas-assinar). Enquanto o isac não liga em produção,
    só abre com ?pagamento=teste no endereço (modo sandbox: nada é cobrado de verdade). */
-const DF_PAY = { ativo: CLOUD && /[?&]pagamento=teste\b/.test(location.search) };
+/* o modo teste fica lembrado neste aparelho depois de abrir o link com ?pagamento=teste uma vez (?pagamento=off desliga) */
+const DF_PAY = { ativo: CLOUD && (() => { try { if (/[?&]pagamento=teste\b/.test(location.search)) localStorage.setItem("df-pagamento-teste", "1"); if (/[?&]pagamento=off\b/.test(location.search)) localStorage.removeItem("df-pagamento-teste"); return localStorage.getItem("df-pagamento-teste") === "1"; } catch (e) { return /[?&]pagamento=teste\b/.test(location.search); } })() };
 var bill = { loaded: false, busy: false, data: null };
 async function billLoad(force) {
   if (!DF_PAY.ativo || (bill.loaded && !force) || bill.busy) return;
@@ -4384,9 +4385,9 @@ function payAsaas(sel, n) {
       <div class="f field" style="margin-bottom:16px"><label class="lbl" for="pgNome">Nome completo de quem paga</label><div class="box"><input id="pgNome" name="nome" autocomplete="name" maxlength="80" required></div></div>
       <div class="f field" style="margin-bottom:16px"><label class="lbl" for="pgDoc">CPF ou CNPJ</label><div class="box"><input id="pgDoc" name="doc" inputmode="numeric" maxlength="18" required></div></div>`}
       <button class="btn" type="submit" ${state.payBusy ? "disabled" : ""}>${icon("lock")}${state.payBusy ? "Um momento…" : has ? `Mudar para ${sel.nome}` : `Começar 7 dias grátis · depois ${brl(sel.preco)}/mês`}</button>
-      ${has ? "" : `<div class="fin-alert">${icon("ok", "i")}<span class="grow"><b>7 dias grátis</b>Você cadastra o cartão agora, na página segura do Asaas, mas nada é cobrado hoje. A primeira cobrança, de ${brl(sel.preco)}, será em ${new Date(Date.now() + 7 * 864e5).toLocaleDateString("pt-BR")}. Avisamos por e-mail antes. Cancele antes dessa data e nada é cobrado.</span></div>`}
+      ${has ? "" : `<div class="fin-alert">${icon("ok", "i")}<span class="grow"><b>7 dias grátis</b>Nada é cobrado hoje. Ao confirmar, abre a fatura segura do Asaas, com vencimento em ${new Date(Date.now() + 7 * 864e5).toLocaleDateString("pt-BR")}, que você paga com Pix, boleto ou cartão. Todo mês chega uma fatura nova de ${brl(sel.preco)} por e-mail. Cancele antes do vencimento e nada é cobrado. Para cancelar, abra Assinatura e toque em Cancelar assinatura.</span></div>`}
       <p class="muted small" style="margin:12px 4px 0;text-align:center;line-height:1.5"><b>Total: ${brl(sel.preco)} por mês.</b> A assinatura renova sozinha todo mês e o plano acompanha o número de alunos ativos: se a turma crescer, avisamos antes de qualquer mudança de valor. Cancele quando quiser. Se cancelar em até 7 dias da primeira assinatura, devolvemos o valor pago.</p>
-      <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O cartão é digitado na página segura do Asaas. O Dojo Fácil não recebe os dados do cartão. Ao assinar, você concorda com os Termos de Uso e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+      <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O pagamento é feito na página segura do Asaas. O Dojo Fácil não recebe os dados do cartão. Seu nome, CPF/CNPJ e e-mail são enviados ao Asaas para criar a cobrança. Ao assinar, você concorda com os Termos de Uso e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
     </form>
   </div>`;
 }
