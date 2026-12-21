@@ -4221,7 +4221,7 @@ const DF_PLANOS = [
 /* Pagamento pelo Asaas (Edge Function asaas-assinar). Enquanto o isac não liga em produção,
    só abre com ?pagamento=teste no endereço (modo sandbox: nada é cobrado de verdade). */
 /* o modo teste fica lembrado neste aparelho depois de abrir o link com ?pagamento=teste uma vez (?pagamento=off desliga) */
-const DF_PAY = { ativo: CLOUD && (() => { try { if (/[?&]pagamento=teste\b/.test(location.search)) localStorage.setItem("df-pagamento-teste", "1"); if (/[?&]pagamento=off\b/.test(location.search)) localStorage.removeItem("df-pagamento-teste"); return localStorage.getItem("df-pagamento-teste") === "1"; } catch (e) { return /[?&]pagamento=teste\b/.test(location.search); } })() };
+const DF_PAY = { ativo: CLOUD }; // pagamento de verdade (Asaas) ligado para todos os Professores (decisão do isac, 21/12)
 var bill = { loaded: false, busy: false, data: null };
 async function billLoad(force) {
   if (!DF_PAY.ativo || (bill.loaded && !force) || bill.busy) return;
