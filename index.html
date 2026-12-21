@@ -4400,7 +4400,7 @@ views.assinatura = () => {
       <li>${icon("check", "")}Equipe ilimitada: professores, instrutores e monitores</li>
     </ul></div>
     ${b && ["teste", "ativo", "atrasado"].includes(b.status) && b.plan === sel.id ? `<p class="muted small" style="text-align:center;margin:0">Este é o seu plano atual. Para trocar, toque em outro plano acima.</p>` : `<button class="btn" data-a="payGo">${b && ["teste", "ativo", "atrasado"].includes(b.status) ? `Mudar para ${sel.nome} · ${brl(sel.preco)}/mês` : `Continuar com ${sel.nome} · ${brl(sel.preco)}/mês`}</button>`}
-    ${locked ? `<button class="df-lock-out" data-a="logout">Sair da conta</button>` : ""}
+    ${locked ? `<button class="df-lock-out" data-a="logout">Sair da conta</button><p class="muted small" style="text-align:center;margin:6px 0 0;line-height:1.6">Seus dados continuam guardados. <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="excluir-conta.html" target="_blank" rel="noopener">Excluir conta e dados</a></p>` : ""}
   </div>`;
 };
 
