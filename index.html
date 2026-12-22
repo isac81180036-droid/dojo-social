@@ -548,12 +548,6 @@
   .pixv-btns { display: grid; gap: 10px; margin-top: 14px; }
   .pixv-btns .btn { width: 100%; }
   .pixv-load { padding: 40px 0; }
-  .visit-bar { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; margin: 0 0 14px; border-radius: 18px; background: var(--btn); color: var(--btn-ink); }
-  .visit-bar b { display: block; font-size: 15px; line-height: 1.2; }
-  .visit-bar small { display: block; font-size: 12px; opacity: .78; line-height: 1.35; margin-top: 2px; }
-  .visit-bar .btn.sm { background: var(--ground); color: var(--ink); white-space: nowrap; flex: none; }
-  .visit-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.14); flex: none; }
-  .visit-ic svg { width: 20px; height: 20px; fill: currentColor; }
   .pixv-tabs { justify-content: center; margin: 12px 0 2px; }
   .pixv-tabs .chip { background: var(--surface-2); }
   .pixv-tabs .chip.on { background: var(--btn); color: var(--btn-ink); }
@@ -1398,7 +1392,6 @@ const projectData = () => {
 };
 
 function saveLocal() {
-  if (visit) return true; // modo visita: não guarda a academia visitada neste aparelho
   try {
     localStorage.setItem(KEY, JSON.stringify(CLOUD ? { secure: 1, db, user: state.user, base: sync.base, version: sync.version, pending: sync.pending, kind: sync.kind, pid: sync.pid } : { db, user: state.user }));
     return true;
@@ -1406,7 +1399,6 @@ function saveLocal() {
 }
 
 function persist() {
-  if (visit) { visitBuild(); setTimeout(render, 0); toast(VISIT_MSG); return; } // modo visita: desfaz o que foi mexido
   if (CLOUD) {
     if (sync.kind !== "staff") { saveLocal(); return; } // aluno grava pelas funções próprias (student_*, post_*)
     if (JSON.stringify(projectData()) !== sync.base) sync.pending = true;
@@ -1455,12 +1447,10 @@ async function api(path, opts = {}, anon = false) {
   }
   return text ? JSON.parse(text) : null;
 }
-var rpcRaw = (fn, args = {}, anon = false) => api(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) }, anon);
-const rpc = (fn, args = {}, anon = false) => (visit && CLOUD ? visitRpc(fn, args) : rpcRaw(fn, args, anon));
+const rpc = (fn, args = {}, anon = false) => api(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) }, anon);
 
 function resetSync() { Object.assign(sync, { base: null, version: 0, pending: false, kind: null, pid: null, pv: null, needRender: false }); }
 function forceLogout(msg) {
-  visit = null;
   setSession(null); resetSync();
   db = EMPTY_DB(); state.user = null; state.sheet = null; state.screen = "welcome";
   try { localStorage.removeItem(KEY); } catch (e) {}
@@ -1601,7 +1591,7 @@ function setOnline(ok, err) {
 }
 
 async function push() {
-  if (visit || !CLOUD || sync.busy || sync.kind !== "staff" || !session) return;
+  if (!CLOUD || sync.busy || sync.kind !== "staff" || !session) return;
   sync.busy = true;
   try {
     for (let i = 0; i < 5 && sync.pending; i++) {
@@ -1624,7 +1614,7 @@ async function push() {
 }
 
 async function pull() {
-  if (visit || !CLOUD || !session || sync.busy || document.hidden) return;
+  if (!CLOUD || !session || sync.busy || document.hidden) return;
   if (isAdminOnly()) { admPing(); return; }
   try {
     const v = await rpc("get_version");
@@ -3377,7 +3367,7 @@ const TITLES = { insights: "Insights", inicio: "Início", chamada: "Chamada", mu
 
 function shell() {
   if (isAdminOnly() && !ADM_VIEWS.includes(state.view)) state.view = "painel";
-  if (isMestre() && !visit && admStale(myTk, 120000)) setTimeout(myTkLoad, 0);
+  if (isMestre() && admStale(myTk, 120000)) setTimeout(myTkLoad, 0);
   const gate = dfGate();
   if (gate && state.view !== "assinatura") { state.view = "assinatura"; state.payStep = ""; }
   const items = navItems();
@@ -3402,7 +3392,7 @@ function shell() {
         <h1>${title}</h1>
         <div class="r"><button class="who" data-a="me" aria-label="Abrir meu perfil">${avat(u.name, (mePerson || {}).photo)}<span class="who-t"><b>${esc(u.name.split(" ")[0])}</b><small>${userLabel(u)}</small></span></button></div>
       </header>
-      <div class="screen">${visitBar()}${gate === "wait" ? `<div class="panel">${empty("Carregando seu plano…", "Só um instante.")}</div>` : views[state.view]()}</div>
+      <div class="screen">${gate === "wait" ? `<div class="panel">${empty("Carregando seu plano…", "Só um instante.")}</div>` : views[state.view]()}</div>
     </main>
     <nav class="tabs" aria-label="Navegação">
       ${tabs.map(([k, l, ic]) => {
@@ -3410,7 +3400,7 @@ function shell() {
         return `<button class="tab ${on ? "on" : ""}" data-a="nav" data-view="${k}" aria-current="${on ? "page" : "false"}"><span class="ic">${icon(ic, "")}</span>${l}</button>`;
       }).join("")}
     </nav>
-    ${isMestre() && !visit ? `<button class="help-fab" data-a="help" aria-label="Ajuda: dúvidas, sugestões e chamados"><span class="q" aria-hidden="true">?</span>Ajuda${myTkUnread() ? `<i class="tk-badge" aria-label="${myTkUnread()} resposta nova">${myTkUnread()}</i>` : ""}</button>` : ""}
+    ${isMestre() ? `<button class="help-fab" data-a="help" aria-label="Ajuda: dúvidas, sugestões e chamados"><span class="q" aria-hidden="true">?</span>Ajuda${myTkUnread() ? `<i class="tk-badge" aria-label="${myTkUnread()} resposta nova">${myTkUnread()}</i>` : ""}</button>` : ""}
   </div>`;
 }
 
@@ -3748,7 +3738,7 @@ function render(focusId) {
 const INTRO = { h: "dojo-social-comercial.mp4", v: "dojo-social-comercial-vertical.mp4", ph: "dojo-social-capa.jpg", pv: "dojo-social-capa-vertical.jpg" };
 let introOpen = false;
 function maybeShowIntro() {
-  if (introOpen || !state.user || visit) return;
+  if (introOpen || !state.user) return;
   const staff = isStaff();
   const sid = staff ? state.user.staffId : state.user.studentId;
   if (!sid || !(staff ? staffById(sid) : student(sid))) return;
@@ -4248,83 +4238,6 @@ async function finInitKind() {
   try { await rpc("fin_save", { p_version: 0, p_data: Object.assign(finDefault(), { kind: k }) }); } catch (e) { /* servidor sem o 07_financeiro.sql: o Professor ativa depois em Mais */ }
 }
 
-/* ================= ADMIN GLOBAL: ENTRAR NA ACADEMIA (modo visita, só leitura) =================
-   No painel do Admin, cada academia tem o botão "Entrar na academia". O Admin passa a ver o app
-   exatamente como o Professor responsável daquela academia vê: alunos, chamada, agenda, mural,
-   graduação, financeiro e assinatura.
-   É SÓ PARA VER: nada é gravado. O servidor só entrega os dados (admin_view_academy, supabase/12_admin_visita.sql)
-   e registra cada entrada; o app bloqueia qualquer gravação e desfaz na hora o que for mexido na tela.
-   "Sair da academia" volta para o painel do Admin. */
-var visit = null; // { pid, name, r, snap, back }
-const inVisit = () => !!visit;
-const VISIT_MSG = "Modo visita: só para ver. Nada foi alterado.";
-/* o que o app pede ao servidor durante a visita: só leitura, com os dados da academia visitada */
-async function visitRpc(fn) {
-  const r = visit.r || {};
-  if (fn === "fin_get") return r.fin || { data: {}, version: 0 };
-  if (fn === "billing_mine") return r.bill || null;
-  if (fn === "list_projects") return r.projects || [];
-  if (fn === "my_join_code") return "";
-  throw Object.assign(new Error(VISIT_MSG), { status: 403, visit: true });
-}
-/* monta (ou remonta) os dados da academia visitada; também desfaz qualquer coisa mexida na tela */
-function visitBuild() {
-  if (!CLOUD) { db = JSON.parse(visit.snap); return; }
-  const r = visit.r, own = r.project_id, projects = mapProjects(r.projects), data = {}, src = JSON.parse(JSON.stringify(r.data || {})); // cópia: o que for mexido na tela não muda o original
-  DATA_KEYS.forEach((k) => { data[k] = src[k] ?? (OBJ_KEYS.includes(k) ? {} : []); });
-  db = Object.assign(EMPTY_DB(), data, { projects, posts: JSON.parse(JSON.stringify((r.posts || []).filter((x) => x.pid === own))) });
-  db.staff = [...(data.staff || []), ...extHeads(projects, own)];
-}
-function visitReset() {
-  Object.assign(bill, { loaded: false, busy: false, data: null, err: false });
-  if (fin) fin.key = "";
-  pixVenc.data = null; pixVenc.err = ""; clearInterval(pixVenc.poll); pixVenc.poll = 0;
-  state.payStep = ""; state.sheet = null;
-}
-async function admVisit(pid) {
-  if (visit || !isAdmin()) return;
-  const a = (adm.list || []).find((x) => x.id === pid) || {};
-  let r = {}, head = "", name = a.name || "";
-  try {
-    if (CLOUD) {
-      toast("Entrando na academia…");
-      r = await rpcRaw("admin_view_academy", { p_project: pid });
-      head = r.head || ""; name = r.name || name;
-    } else {
-      const h = db.staff.find((t) => t.pid === pid && t.role === "mestre" && !t.ext);
-      head = h ? h.id : ""; name = name || (db.projects.find((p) => p.id === pid) || {}).name || "";
-    }
-  } catch (e) {
-    toast(/admin_view_academy|schema cache|Could not find/i.test(e.message || "") ? "Falta rodar o 12_admin_visita.sql no Supabase." : e.message || "Sem conexão com o servidor.");
-    return;
-  }
-  if (!head) { toast("Esta academia ainda não tem Professor responsável."); return; }
-  visit = { pid, name: name || "Academia", r, snap: CLOUD ? "" : JSON.stringify(db), back: { user: state.user, view: state.view } };
-  visitReset();
-  visitBuild();
-  const t = staffById(head);
-  state.user = { role: "mestre", staffId: head, name: t ? t.name : "Professor", visit: true };
-  pixVenc.shown = true;
-  state.view = "inicio";
-  render(); window.scrollTo(0, 0);
-  toast(`Você está vendo ${visit.name} como o Professor vê. Só leitura.`);
-}
-async function admVisitExit() {
-  if (!visit) return;
-  const back = visit.back, snap = visit.snap;
-  visit = null;
-  visitReset();
-  if (!CLOUD) { db = JSON.parse(snap); state.user = back.user; state.view = "academias"; render(); window.scrollTo(0, 0); return; }
-  db = EMPTY_DB(); resetSync(); state.user = back.user; state.view = "academias"; render();
-  const ok = await afterAuth();
-  if (ok && isAdmin()) { state.view = "academias"; render(); window.scrollTo(0, 0); }
-}
-const visitBar = () => (visit ? `<div class="visit-bar" role="status">
-    <span class="visit-ic">${icon("eye", "")}</span>
-    <span class="grow"><b>${esc(visit.name)}</b><small>Modo visita do Admin · só leitura, nada é alterado</small></span>
-    <button type="button" class="btn sm" data-a="admVisitExit" aria-label="Sair da academia">Sair</button>
-  </div>` : "");
-
 /* ================= ASSINATURA DO DOJO FÁCIL (o Professor escolhe o plano e paga) =================
    Planos por número de alunos ativos: quanto mais alunos, maior o plano.
    PAGAMENTO ONLINE AINDA NÃO LIGADO (DF_PAY.ativo = false): os dados do cartão ficam só na memória
@@ -4350,7 +4263,6 @@ async function billLoad(force) {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && DF_PAY.ativo && bill.loaded && bill.data && !["ativo", "cortesia"].includes(bill.data.status)) billLoad(true); }); // voltou da página do Asaas: confere se já pagou
 async function billCall(body) {
-  if (visit) throw new Error(VISIT_MSG);
   const tok = await accessToken();
   const r = await fetch(`${BASE}/functions/v1/asaas-assinar`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
@@ -4366,7 +4278,6 @@ async function billCall(body) {
    O mesmo bloco aparece na tela "Pagamento" (Assinatura) e no pop-up "Mensalidade vencida". */
 var pixVenc = { busy: false, data: null, err: "", shown: false, tab: "pix", url: "", poll: 0, tries: 0, asking: false };
 var pixFetch = async function () {
-  if (visit) throw new Error(VISIT_MSG);
   const tok = await accessToken();
   const r = await fetch(`${BASE}/functions/v1/asaas-pix`, { method: "POST", headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: "{}" });
   const j = await r.json().catch(() => ({}));
@@ -4554,7 +4465,6 @@ function ccPreviewNum(d, b) {
    Se o financeiro não carregar (sem internet ou servidor), o app NÃO trava. */
 const dfCurrent = () => (fin && fin.data && fin.data.df) || null;
 function dfGate() {
-  if (visit) return "";
   if (!state.user || !isMestre() || isAdmin()) return "";
   finEnsure();
   if (!fin.loaded) return CLOUD ? "wait" : "";
@@ -5097,8 +5007,6 @@ sheets.admAcad = () => {
       ${b ? info("Cobrança (Asaas)", esc(BILL_LABEL[b.status] || b.status || "—")) : ""}
       ${info("Última alteração", a.updated_at ? relTime(a.updated_at) : "")}
     </div>
-    <button type="button" class="btn" style="width:100%;margin:2px 0 6px" data-a="admVisit" data-id="${esc(a.id)}">${icon("eye", "")}Entrar na academia</button>
-    <p class="muted small" style="margin:0 0 18px;text-align:center;line-height:1.5">Veja o app como o Professor desta academia vê. Só leitura: nada é alterado.</p>
     <h3 class="help-h">Anotações do Admin</h3>
     ${fs("uf", "Estado (UF)", ufOpts)}
     ${fs("status", "Situação", `<option value="">Automática (${esc(stAuto)})</option>` + ["ativo", "teste", "atrasado", "cortesia", "isento", "cancelado"].map((k) => opt(k, ADM_ST[k][0], m.status || "")).join(""))}
@@ -6211,8 +6119,6 @@ document.addEventListener("click", (e) => {
   const a = el.dataset.a, id = el.dataset.id, v = el.dataset.v;
   if (a && a.startsWith("invite")) { inviteClick(a, id, v, el); return; }
   if (a && (a.startsWith("fin") || a === "mKind" || a === "copyPix")) { finClick(a, id, v, el); return; }
-  if (a === "admVisit") { admVisit(id); return; }
-  if (a === "admVisitExit" || (visit && a === "logout")) { admVisitExit(); return; }
   if (a && a.startsWith("pix")) { pixClick(a, v); return; }
   if (a && a.startsWith("pay")) { payClick(a, id, v, el); return; }
   if (a && a.startsWith("lead")) { leadClick(a, id, v); return; }
