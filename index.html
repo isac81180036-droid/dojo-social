@@ -688,6 +688,22 @@
   .lead-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lead-acts .btn.sm { margin: 0; text-decoration: none; }
   .lead-st { height: 40px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 12px; font: 600 14px "Figtree", system-ui, sans-serif; }
+  /* Convite da academia (link e QR Code) e retorno do cadastro */
+  .inv-banner { display: flex; align-items: center; gap: 12px; background: var(--lilac-soft); color: var(--ink); border-radius: 18px; padding: 12px 14px; margin: 0 0 18px; }
+  .inv-banner .av { width: 46px; height: 46px; font-size: 15px; flex: none; }
+  .inv-banner .grow { min-width: 0; flex: 1; }
+  .inv-banner b { display: block; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+  .inv-banner small { display: block; color: var(--lilac-ink); font-size: 13px; }
+  .form-err { background: var(--abs-soft); color: var(--abs); border-radius: 14px; padding: 12px 14px; margin: 12px 0 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+  .inv-card { display: grid; gap: 12px; }
+  .inv-head { display: flex; gap: 12px; align-items: flex-start; }
+  .inv-head .grow { min-width: 0; flex: 1; }
+  .inv-head b { display: block; font-size: 17px; }
+  .inv-head small { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 2px; }
+  .inv-link { width: 100%; text-align: left; background: var(--ground); color: var(--ink); border: 1.5px dashed var(--faint); border-radius: 14px; padding: 12px 14px; font: 600 14px "Figtree", system-ui, sans-serif; overflow-wrap: anywhere; cursor: pointer; }
+  .inv-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .inv-acts .btn.sm { margin: 0; text-decoration: none; }
+  .inv-qr canvas { width: 100%; height: auto; display: block; border-radius: 18px; background: var(--lilac); }
   /* Vídeo de boas-vindas (pop-up, 1 vez por aluno) */
   #intro { position: fixed; inset: 0; z-index: 100; background: #0B0A09; display: grid; place-items: center; animation: in .25s ease-out; }
   #intro video { width: 100%; height: 100%; object-fit: contain; background: #0B0A09; }
@@ -1485,9 +1501,11 @@ async function afterAuth() {
     if (!r.member && r.admin) { resetSync(); admEnter(r); return true; }
     if (!r.member) {
       resetSync(); state.user = null; db.projects = mapProjects(r.projects); db.staff = extHeads(db.projects, null);
-      Object.assign(state, { screen: "tipo", password: "", password2: "", sheet: null });
+      if (invite.proj && !db.projects.some((x) => x.id === invite.proj.id)) { db.projects.push(invite.proj); db.staff = db.staff.concat(extHeads([invite.proj], null)); }
+      const resume = joinResume();
+      Object.assign(state, { screen: resume ? "profile" : "tipo", password: "", password2: "", sheet: null });
       render(); window.scrollTo(0, 0);
-      toast("Seu e-mail ainda não está em nenhuma academia. Escolha: aluno ou professor.");
+      toast(resume ? "Sua conta já existe. Falta só terminar o cadastro na academia." : "Seu e-mail ainda não está em nenhuma academia. Escolha: aluno ou professor.");
       return false;
     }
     resetSync();
@@ -1888,6 +1906,7 @@ const auth = {
       </div>
       <h1 class="big">Complete seu perfil</h1>
       <p class="lead">Preencha as informações abaixo para continuar.</p>
+      ${inviteBanner()}
       <form id="profileForm" novalidate>
         ${field({ id: "pEmail", label: "E-mail", ic: "email", type: "email", placeholder: "seu@email.com", value: state.email, disabled: !!state.emailLocked })}
         ${field({ id: "firstName", label: "Nome", ic: "person", placeholder: "Nome", value: state.firstName })}
@@ -1896,7 +1915,7 @@ const auth = {
         ${field({ id: "phone", label: "Telefone (opcional)", left: `<span class="ddi">${flag}+ 55 ${icon("drop", "i", "width:20px;height:20px;fill:var(--muted);margin-left:-4px")}</span>`, placeholder: "00 00000-0000", value: state.phone, mode: "tel" })}
         ${field({ id: "guardian", label: "Nome do responsável (opcional)", ic: "people", placeholder: "Nome do responsável", value: state.guardian })}
         ${CLOUD && !(session && session.email === (state.email || "").trim().toLowerCase()) ? passFields() : ""}
-        <button class="btn" type="submit" style="margin-top:8px">Continuar</button>
+        ${joinBtn("Continuar", "margin-top:8px")}
       </form>
       <div class="signup"><span>Já tem conta?</span><button class="link" data-a="goAuth" data-to="login">Entrar</button></div>
     </div>`,
@@ -1911,6 +1930,7 @@ const auth = {
       </div>
       <h1 class="big">Perfil de guerreiro</h1>
       <p class="lead">Vamos configurar seu perfil de guerreiro. Precisamos de alguns dados básicos para iniciar sua jornada.</p>
+      ${inviteBanner()}
       <form id="warriorForm" novalidate>
         <div class="field">
           <label class="lbl" for="nickname">Nome de guerra</label>
@@ -1933,7 +1953,7 @@ const auth = {
         </div>
         <h2 style="margin-bottom:8px">Data da última graduação</h2>
         ${field({ id: "lastGradInput", hint: "Quando você recebeu sua última faixa ou grau? Caso nunca tenha sido graduado, selecione a data que começou no Jiu-Jitsu.", ic: "cal", placeholder: "DD/MM/AAAA", value: state.lastGrad, mode: "numeric" })}
-        <button class="btn" type="submit" style="margin-top:18px">Continuar</button>
+        ${joinBtn(invite.proj ? "Enviar pedido de entrada" : "Continuar", "margin-top:18px")}
       </form>
     </div>`;
   },
@@ -1997,11 +2017,11 @@ const auth = {
         <button class="sq-btn" data-a="goAuth" data-to="warrior" aria-label="Voltar">${icon("back", "")}</button>
         <div class="steps" role="img" aria-label="Etapa 3 de 3"><span class="on"></span><span class="on"></span><span class="on"></span></div>
       </div>
-      <h1 class="big">${CLOUD ? "Código da academia" : "Escolha sua academia"}</h1>
-      <p class="lead">${CLOUD ? "Digite o código que o seu Professor passou. Ele recebe seu pedido e aprova sua entrada." : "Toque na academia em que você treina. O Professor recebe seu pedido e aprova sua entrada."}</p>
+      <h1 class="big">${invite.proj ? "Confirme sua academia" : CLOUD ? "Código da academia" : "Escolha sua academia"}</h1>
+      <p class="lead">${invite.proj ? "É esta a sua academia? Toque em Solicitar entrada. O Professor recebe seu pedido e aprova." : CLOUD ? "Digite o código que o seu Professor passou. Ele recebe seu pedido e aprova sua entrada." : "Toque na academia em que você treina. O Professor recebe seu pedido e aprova sua entrada."}</p>
       <form id="projetoForm" novalidate>
         ${projectPicker()}
-        <button class="btn" type="submit" style="margin-top:18px" ${state.reqPid ? "" : "disabled"}>Solicitar entrada</button>
+        ${joinBtn("Solicitar entrada", "margin-top:18px", !state.reqPid)}
       </form>
     </div>`,
 
@@ -2022,7 +2042,8 @@ const auth = {
            ${projectPicker(s.pid)}
            <button class="btn" data-a="reRequest" style="margin-top:18px" ${state.reqPid && state.reqPid !== s.pid ? "" : "disabled"}>Pedir para entrar</button>`
         : `<p class="lead" style="margin-top:0">Assim que o Professor aceitar, o app abre para você sozinho. Pode fechar e voltar depois.</p>
-           <button class="btn" data-a="refreshReq">${icon("restore")}Atualizar</button>`}
+           <button class="btn" data-a="refreshReq">${icon("restore")}Atualizar</button>
+           ${inviteNudge(s, p)}`}
       <button class="btn outline" data-a="logout">Sair</button>
     </div>`;
   }
@@ -2069,7 +2090,7 @@ function joinCodeMine() {
   if (!CLOUD || !isMestre()) return "";
   if (!joinCode.asked) { joinCode.asked = true; rpc("my_join_code").then((c) => { joinCode.mine = c || ""; render(); }).catch(() => { joinCode.mine = ""; }); }
   if (!joinCode.mine) return "";
-  return `<div class="panel"><div class="row"><span class="grow"><b>Código da academia: ${esc(joinCode.mine)}</b><small>Passe este código para o aluno criar a conta dele e pedir para entrar. Você aceita ou recusa o pedido.</small></span><button class="btn sm outline" data-a="joinCodeCopy">Copiar</button></div></div>`;
+  return inviteCard();
 }
 function projectPicker(exclude) {
   if (CLOUD) {
@@ -5162,6 +5183,269 @@ document.addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && t.matches && t.matches("path[data-a=admUf]")) { e.preventDefault(); admClick("admUf", null, t.dataset.v); }
 });
 
+/* ================= CONVITE DA ACADEMIA: link e QR Code de cadastro do aluno =================
+   - Cada academia tem um link (…/?academia=CODIGO) e um QR Code. Quem abre já entra no cadastro
+     daquela academia, sem digitar código. O pedido continua passando pelo Professor (aceitar/recusar).
+   - Conserto do "parece que cadastrou e não cadastrou": a conta é criada já no 1º passo (antes só
+     nascia no último), os botões mostram "Enviando…", o erro fica escrito na tela e o que a pessoa
+     já preencheu é guardado para ela continuar de onde parou.
+   - Usa a função project_by_code que já existe no servidor. Não precisa de SQL novo.
+   - QR Code: vendor/qr/qrcode.js (qrcode-generator 1.4.4, MIT), baixado só quando o Professor abre o cartaz. */
+const INV_KEY = "dojo-convite", DRAFT_KEY = "dojo-cadastro";
+const DRAFT_FIELDS = ["firstName", "lastName", "birthDate", "phone", "guardian", "nickname", "isKid", "belt", "degrees", "lastGrad"];
+var invite = { code: "", proj: null, busy: false };
+var joinUi = { busy: "", err: "" };
+const appUrl = () => location.origin + location.pathname.replace(/index\.html$/i, "");
+const inviteLink = (code) => `${appUrl()}?academia=${encodeURIComponent(code)}`;
+
+function draftSave() {
+  try { const d = { email: (state.email || "").trim().toLowerCase() }; DRAFT_FIELDS.forEach((k) => { d[k] = state[k]; }); localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) {}
+}
+function draftLoad(email) {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if (!d || !email || d.email !== String(email).trim().toLowerCase()) return false;
+    DRAFT_FIELDS.forEach((k) => { if (d[k] !== undefined && d[k] !== "" && d[k] !== null) state[k] = d[k]; });
+    return true;
+  } catch (e) { return false; }
+}
+function draftClear() { try { localStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(INV_KEY); } catch (e) {} }
+
+/* faixa no topo do cadastro: para qual academia o pedido vai */
+function inviteBanner() {
+  if (invite.busy) return `<div class="inv-banner"><span class="lg-spin" aria-hidden="true"></span><span class="grow"><b>Abrindo o convite da academia…</b></span></div>`;
+  const p = invite.proj; if (!p) return "";
+  const m = mestreOf(p.id);
+  return `<div class="inv-banner"><span class="av" style="background:${p.color};color:#FFFFFF">${esc(projInitials(p.name))}</span>
+    <span class="grow"><small>Você está se cadastrando em</small><b>${esc(p.name)}</b><small>${p.city ? `${esc(p.city)}${m ? " · " : ""}` : ""}${m ? `${roleLabel(m)} ${esc(m.name.split(" ")[0])}` : ""}</small></span>
+    <button type="button" class="link small" data-a="inviteDrop">Não é a minha</button></div>`;
+}
+/* botão de enviar com "Enviando…" e o erro escrito logo acima */
+const joinBtn = (label, style, off) => `${joinUi.err ? `<p class="form-err" role="alert">${esc(joinUi.err)}</p>` : ""}<button class="btn" type="submit" style="${style}" ${joinUi.busy || off ? "disabled" : ""}>${joinUi.busy ? `<span class="lg-spin" aria-hidden="true"></span>${joinUi.busy}` : label}</button>`;
+
+/* abre o app pelo link ou QR Code da academia */
+async function inviteStart() {
+  let code = "", fromUrl = false;
+  try {
+    const m = /[?&#]academia=([A-Za-z0-9]{4,12})/i.exec(location.search + location.hash);
+    if (m) { code = m[1].toUpperCase(); fromUrl = true; sessionStorage.setItem(INV_KEY, code); history.replaceState(null, "", location.pathname); }
+    else code = sessionStorage.getItem(INV_KEY) || "";
+  } catch (e) {}
+  if (!code) return;
+  if (state.user) {
+    try { sessionStorage.removeItem(INV_KEY); } catch (e) {}
+    if (fromUrl) toast("Você já está com uma conta aberta neste aparelho. Para cadastrar outra pessoa, saia da conta primeiro.");
+    return;
+  }
+  invite.code = code; invite.busy = true;
+  if (["welcome", "login", "tipo"].includes(state.screen)) state.screen = "profile";
+  render();
+  try {
+    let p = null;
+    if (CLOUD) p = await rpc("project_by_code", { p_code: code }, !session);
+    else p = db.projects.find((x) => String(x.id).toUpperCase() === code) || null;
+    if (p && p.id) {
+      const m = CLOUD ? mapProjects([p])[0] : p;
+      if (CLOUD) {
+        db.projects = db.projects.filter((x) => x.id !== m.id).concat([m]);
+        db.staff = db.staff.filter((t) => t.id !== "ext-" + m.id).concat(db.staff.some((t) => t.pid === m.id && t.role === "mestre" && !t.ext) ? [] : extHeads([m], null));
+      }
+      state.reqPid = m.id; joinCode.val = code; invite.proj = project(m.id);
+      if (session && session.email && !state.email) state.email = session.email;
+      draftLoad(state.email);
+    } else {
+      invite.code = ""; try { sessionStorage.removeItem(INV_KEY); } catch (e) {}
+      toast("Este link de cadastro não vale mais. Peça um novo ao seu Professor.");
+    }
+  } catch (e) {
+    invite.code = "";
+    toast("Sem conexão para abrir o convite da academia. Confira a internet e abra o link de novo.");
+  }
+  invite.busy = false; render();
+}
+
+/* ---------- envio do cadastro, com retorno claro ---------- */
+const joinTimed = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("tempo")), 25000))]);
+function joinMsg(e) {
+  const m = (e && e.message) || "";
+  if (m === "tempo") return "A internet está lenta e o envio não terminou. Toque de novo para tentar.";
+  if (/failed to fetch|networkerror|load failed|network request/i.test(m)) return "Sem internet. Confira a conexão e toque de novo.";
+  return m || "Não foi possível enviar o pedido. Tente de novo.";
+}
+/* cria a conta (ou entra nela). Devolve "" quando deu certo, ou a mensagem de erro. */
+async function joinAccount() {
+  const email = (state.email || "").trim().toLowerCase();
+  if (session && session.email === email) return "";
+  if (session) setSession(null);
+  try { await signUp(email, state.password); return ""; }
+  catch (e) {
+    if (/already|registered|exists/i.test(e.message + " " + e.code)) {
+      try { await signIn(email, state.password); return ""; }
+      catch (e2) { return "Este e-mail já tem conta, com outra senha. Toque em Entrar e use a senha dessa conta, ou peça ao Professor para liberar um novo acesso."; }
+    }
+    if (/password|senha|weak/i.test(e.message || "")) return "Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.";
+    return joinMsg(e);
+  }
+}
+/* 1º passo (Complete seu perfil): a conta nasce aqui, para o login já existir mesmo se a pessoa parar no meio */
+async function profileSubmit() {
+  if (joinUi.busy) return;
+  joinUi.err = ""; joinUi.busy = "Criando sua conta…"; render();
+  let msg = "";
+  try { msg = await joinTimed(joinAccount()); } catch (e) { msg = joinMsg(e); }
+  if (msg) { joinUi.busy = ""; joinUi.err = msg; render(); toast(msg); return; }
+  /* o e-mail já é de alguém da academia (aluno cadastrado pelo Professor, por exemplo)? então é só entrar */
+  try {
+    let r = await joinTimed(rpc("get_data"));
+    if (r && !r.member && !r.admin) { const c = await joinTimed(rpc("claim_account")); if (c && c.ok) r = await joinTimed(rpc("get_data")); }
+    if (r && (r.member || r.admin)) {
+      joinUi.busy = ""; draftClear(); invite.code = ""; invite.proj = null;
+      if (await afterAuth()) toast("Você já tinha cadastro. Entramos na sua conta.");
+      return;
+    }
+  } catch (e) { /* sem resposta: segue o cadastro normal, a conta já foi criada */ }
+  joinUi.busy = ""; state.password = ""; state.password2 = "";
+  if (!state.nickname) state.nickname = state.lastName.trim();
+  draftSave();
+  state.screen = "warrior"; render(); window.scrollTo(0, 0);
+}
+/* último passo: manda o pedido para a academia. `send` é a chamada request_join original. */
+async function joinSubmit(send) {
+  if (joinUi.busy) return;
+  joinUi.err = ""; joinUi.busy = "Enviando seu pedido…"; render();
+  let msg = "";
+  try { msg = await joinTimed(joinAccount()); if (!msg) await joinTimed(send()); }
+  catch (e) { msg = joinMsg(e); }
+  if (msg) { joinUi.busy = ""; joinUi.err = msg; render(); toast(msg); return; }
+  const ok = await afterAuth();
+  joinUi.busy = "";
+  if (ok) { draftClear(); invite.code = ""; invite.proj = null; toast("Pedido enviado! Agora é só aguardar o Professor aceitar."); }
+  else if (state.screen === "projeto") joinUi.err = "Seu pedido foi enviado, mas o app não abriu agora. Toque em Entrar e use seu e-mail e sua senha.";
+  render();
+}
+/* entrou com uma conta que ainda não está em nenhuma academia: volta para o cadastro de onde parou */
+function joinResume() {
+  if (!session || !session.email) return false;
+  const had = draftLoad(session.email);
+  if (!had && !invite.proj) return false;
+  state.email = session.email;
+  return true;
+}
+/* aluno esperando: botão para avisar o Professor pelo WhatsApp */
+function inviteNudge(s, p) {
+  const txt = `Oss, Professor! Acabei de pedir para entrar na academia ${p.name || ""} pelo Dojo Fácil. Meu nome é ${fullName(s)}. Pode aceitar meu cadastro?`;
+  return `<a class="btn outline" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${icon("chat")}Avisar o Professor pelo WhatsApp</a>`;
+}
+
+/* ---------- lado do Professor: link, WhatsApp e cartaz com QR Code ---------- */
+function inviteCard() {
+  const code = joinCode.mine, link = inviteLink(code), name = project(myPid()).name;
+  const txt = `Oss! Para entrar na ${name} pelo Dojo Fácil, abra este link e faça seu cadastro: ${link}`;
+  return `<div class="panel inv-card">
+    <div class="inv-head"><span class="bdg">${icon("qr")}</span><span class="grow"><b>Link de cadastro dos alunos</b><small>O aluno abre o link ou aponta a câmera para o QR Code e o cadastro já cai na sua academia. Depois é só você aceitar.</small></span></div>
+    <button type="button" class="inv-link" data-a="inviteCopy" aria-label="Copiar o link de cadastro">${esc(link.replace(/^https?:\/\//, ""))}</button>
+    <div class="inv-acts">
+      <button class="btn sm" data-a="inviteQr">${icon("qr")}QR Code</button>
+      <a class="btn sm outline" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${icon("chat")}WhatsApp</a>
+      <button class="btn sm outline" data-a="inviteCopy">${icon("copy")}Copiar link</button>
+    </div>
+    <p class="muted small" style="margin:10px 0 0">Código da academia, para quem preferir digitar: <b style="color:var(--ink)">${esc(code)}</b></p>
+  </div>`;
+}
+function qrLoad() {
+  return window.qrcode ? Promise.resolve() : new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "vendor/qr/qrcode.js"; s.onload = () => res();
+    s.onerror = () => rej(new Error("Sem conexão para gerar o QR Code. Tente de novo."));
+    document.head.appendChild(s);
+  });
+}
+/* cartaz 1080×1350 (bom para imprimir e para o WhatsApp) */
+async function inviteDraw() {
+  const cv = document.getElementById("invPoster"); if (!cv) return;
+  const code = joinCode.mine, link = inviteLink(code), name = project(myPid()).name || "Academia";
+  await qrLoad();
+  try { await Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('600 30px "Figtree"')]); } catch (e) {}
+  const g = cv.getContext("2d"), W = 1080, H = 1350, INK = "#15130F";
+  g.fillStyle = "#D8BAE7"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#E5D0EF"; g.beginPath(); g.arc(W + 60, -40, 460, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(-60, H + 40, 380, 260, 0, 0, Math.PI * 2); g.fill();
+  /* marca: pagode + "dojo fácil" */
+  g.save(); g.translate(80, 70); g.scale(0.95, 0.95); g.translate(-4, -13); g.fillStyle = INK;
+  g.fill(new Path2D("M26 34C37 31 44 24 50 15c6 9 13 16 24 19v8C63 40 56 34 50 28c-6 6-13 12-24 14z"));
+  g.fillRect(38, 38, 24, 12);
+  g.fill(new Path2D("M6 62C27 58 40 48 50 38c10 10 23 20 44 24v10C73 69 60 61 50 52 40 61 27 69 6 72z"));
+  g.fillRect(24, 68, 11, 22); g.fillRect(65, 68, 11, 22); g.fillRect(14, 86, 72, 7);
+  g.restore();
+  g.fillStyle = INK; g.textBaseline = "alphabetic"; g.textAlign = "left";
+  g.font = '800 62px "Bricolage Grotesque", "Figtree", sans-serif'; g.fillText("dojo fácil", 188, 132);
+  /* título */
+  g.textAlign = "center";
+  g.font = '600 40px "Figtree", sans-serif'; g.fillText("Faça seu cadastro na academia", W / 2, 268);
+  let size = 84; const fit = (t) => { do { g.font = `800 ${size}px "Bricolage Grotesque", "Figtree", sans-serif`; size -= 4; } while (g.measureText(t).width > W - 140 && size > 36); };
+  const words = name.split(/\s+/); let lines = [name];
+  g.font = `800 ${size}px "Bricolage Grotesque", "Figtree", sans-serif`;
+  if (g.measureText(name).width > W - 140 && words.length > 1) { const mid = Math.ceil(words.length / 2); lines = [words.slice(0, mid).join(" "), words.slice(mid).join(" ")]; }
+  fit(lines.reduce((a, b) => (a.length > b.length ? a : b)));
+  const lh = size + 14, y0 = lines.length === 1 ? 372 : 346;
+  lines.forEach((t, i) => g.fillText(t, W / 2, y0 + i * lh));
+  /* QR Code num cartão branco */
+  const box = 640, bx = (W - box) / 2, by = lines.length === 1 ? 430 : 470, r = 44;
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.moveTo(bx + r, by); g.arcTo(bx + box, by, bx + box, by + box, r); g.arcTo(bx + box, by + box, bx, by + box, r); g.arcTo(bx, by + box, bx, by, r); g.arcTo(bx, by, bx + box, by, r); g.closePath(); g.fill();
+  const qr = qrcode(0, "M"); qr.addData(link); qr.make();
+  const n = qr.getModuleCount(), cell = Math.floor((box - 90) / n), off = (box - cell * n) / 2;
+  g.fillStyle = INK;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect(bx + off + x * cell, by + off + y * cell, cell, cell);
+  /* instruções */
+  const ty = by + box + 78;
+  g.fillStyle = INK; g.font = '700 42px "Figtree", sans-serif'; g.fillText("Aponte a câmera do celular para o QR Code", W / 2, ty);
+  g.font = '500 30px "Figtree", sans-serif'; g.fillStyle = "#3B3731";
+  g.fillText("ou abra o Dojo Fácil e use o código", W / 2, ty + 52);
+  g.fillStyle = INK; g.font = '800 54px "Bricolage Grotesque", "Figtree", sans-serif'; g.fillText(code, W / 2, ty + 122);
+  cv.dataset.ok = "1";
+}
+const inviteBlob = () => new Promise((res) => { const cv = document.getElementById("invPoster"); if (!cv || !cv.dataset.ok) return res(null); cv.toBlob((b) => res(b), "image/png"); });
+function inviteDownload(blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "cadastro-dojo-facil.png";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Cartaz baixado. Imprima ou mande no grupo da academia.");
+}
+async function inviteClick(a) {
+  if (a === "inviteDrop") {
+    invite.code = ""; invite.proj = null; state.reqPid = null; joinCode.val = ""; joinUi.err = "";
+    try { sessionStorage.removeItem(INV_KEY); } catch (e) {}
+    render(); toast("Tudo bem. No último passo você digita o código da sua academia."); return;
+  }
+  if (!isMestre() || !joinCode.mine) return;
+  if (a === "inviteCopy") { pixCopy(inviteLink(joinCode.mine), "Link de cadastro copiado."); return; }
+  if (a === "inviteQr") {
+    openSheet({ kind: "convite" });
+    try { await inviteDraw(); } catch (e) { toast(e.message || "Não foi possível gerar o QR Code."); }
+    return;
+  }
+  if (a === "inviteSave" || a === "inviteShare") {
+    const blob = await inviteBlob();
+    if (!blob) return toast("O cartaz ainda está sendo montado. Tente de novo em um instante.");
+    if (a === "inviteShare") {
+      try {
+        const file = new File([blob], "cadastro-dojo-facil.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "Cadastro no Dojo Fácil", text: `Faça seu cadastro na ${project(myPid()).name}: ${inviteLink(joinCode.mine)}` });
+          return;
+        }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    inviteDownload(blob);
+  }
+}
+Object.assign(sheets, {
+  convite: () => `<div>
+    ${sheetHead("QR Code da academia")}
+    <p class="modal-p" style="margin:-6px 0 14px">O aluno aponta a câmera do celular e já cai no cadastro da sua academia. Mostre na tela, imprima para a recepção ou mande no grupo.</p>
+    <div class="inv-qr"><canvas id="invPoster" width="1080" height="1350" role="img" aria-label="Cartaz com o QR Code de cadastro da academia"></canvas></div>
+    <div class="row2" style="margin-top:14px"><button class="btn" type="button" data-a="inviteShare">${icon("send")}Compartilhar</button><button class="btn outline" style="margin:0" type="button" data-a="inviteSave">Baixar cartaz</button></div>
+  </div>`
+});
+
 function go(view) { state.view = view; state.sheet = null; render(); window.scrollTo(0, 0); document.documentElement.classList.remove("tabs-off"); }
 
 /* Barra inferior flutuante: esconde ao rolar para baixo, mostra ao rolar para cima (como no iPhone) */
@@ -5817,6 +6101,7 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   if (el.dataset.toast) { toast(el.dataset.toast); return; }
   const a = el.dataset.a, id = el.dataset.id, v = el.dataset.v;
+  if (a && a.startsWith("invite")) { inviteClick(a, id, v, el); return; }
   if (a && (a.startsWith("fin") || a === "mKind" || a === "copyPix")) { finClick(a, id, v, el); return; }
   if (a && a.startsWith("pix")) { pixClick(a, v); return; }
   if (a && a.startsWith("pay")) { payClick(a, id, v, el); return; }
@@ -6121,31 +6406,31 @@ document.addEventListener("submit", (e) => {
     return;
   }
   if (id === "profileForm") {
+    state.email = (state.email || "").trim();
     if (!/^\S+@\S+\.\S+$/.test(state.email)) return toast("Digite um e-mail válido.");
-    if (db.students.some((s) => (s.email || "").toLowerCase() === state.email.toLowerCase()) || db.staff.some((s) => s.email.toLowerCase() === state.email.toLowerCase())) return toast("Este e-mail já tem conta. Volte e entre.");
+    if (db.students.some((s) => (s.email || "").toLowerCase() === state.email.toLowerCase()) || db.staff.some((s) => (s.email || "").toLowerCase() === state.email.toLowerCase())) return toast("Este e-mail já tem conta. Volte e entre.");
     if (!state.firstName.trim() || !state.lastName.trim()) return toast("Preencha nome e sobrenome.");
     if (state.birthDate.length < 10) return toast("Preencha a data de nascimento no formato DD/MM/AAAA.");
     if (CLOUD && !(session && session.email === state.email.trim().toLowerCase()) && !passOk()) return;
+    if (CLOUD) { profileSubmit(); return; }
     if (!state.nickname) state.nickname = state.lastName.trim();
     state.screen = "warrior"; render(); window.scrollTo(0, 0); return;
   }
   if (id === "warriorForm") {
     if (!state.nickname.trim()) return toast("Escolha um nome de guerra.");
     if (state.lastGrad.length < 10) return toast("Preencha a data da última graduação (DD/MM/AAAA).");
+    draftSave(); joinUi.err = "";
     state.screen = "projeto"; render(); window.scrollTo(0, 0);
+    if (CLOUD && invite.proj && state.reqPid) { const f = document.getElementById("projetoForm"); if (f && f.requestSubmit) f.requestSubmit(); }
     return;
   }
   /* Aluno escolheu o projeto: o pedido fica pendente até o Mestre daquele projeto aceitar */
   if (id === "projetoForm") {
     if (CLOUD) {
       if (!state.reqPid || !mestreOf(state.reqPid)) return toast(CLOUD ? "Digite o código da academia e toque em Buscar academia." : "Toque na academia em que você treina.");
-      (async () => {
-        if (!(await ensureSession(state.email, state.password))) return;
-        try {
+      joinSubmit(async () => {
           await rpc("request_join", { p_pid: state.reqPid, p_student: { first: state.firstName.trim(), last: state.lastName.trim(), nick: state.nickname.trim(), birth: brToIso(state.birthDate), kid: state.isKid, belt: state.belt, degrees: state.degrees, lastGrad: brToIso(state.lastGrad), guardian: state.guardian, phone: state.phone } });
-        } catch (e) { return toast(e.message || "Não foi possível enviar o pedido."); }
-        if (await afterAuth()) toast("Pedido enviado! Agora é só aguardar o Professor aceitar.");
-      })();
+      });
       return;
     }
     if (!state.reqPid || !mestreOf(state.reqPid)) return toast(CLOUD ? "Digite o código da academia e toque em Buscar academia." : "Toque na academia em que você treina.");
@@ -6384,6 +6669,7 @@ document.addEventListener("submit", (e) => {
 });
 
 render();
+inviteStart();
 
 /* App instalável (Play Store / tela inicial): modo offline só no site publicado (https) */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
