@@ -711,6 +711,21 @@
   .inv-banner small { display: block; color: var(--lilac-ink); font-size: 13px; }
   .form-err { background: var(--abs-soft); color: var(--abs); border-radius: 14px; padding: 12px 14px; margin: 12px 0 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
   .inv-card { display: grid; gap: 12px; }
+  /* código da academia em destaque (Professor) */
+  .inv-code { display: grid; gap: 10px; justify-items: center; text-align: center; background: var(--lilac); color: #1B1420; border-radius: 20px; padding: 18px 16px 16px; }
+  .inv-code-t { font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+  .inv-code-v { display: inline-flex; align-items: center; gap: 12px; background: rgba(255, 255, 255, .6); color: #1B1420; border: 0; border-radius: 16px; padding: 10px 16px 10px 22px; cursor: pointer; font-family: "Bricolage Grotesque", "Figtree", system-ui, sans-serif; font-size: clamp(34px, 11vw, 44px); font-weight: 800; letter-spacing: .14em; line-height: 1; max-width: 100%; }
+  .inv-code-v svg { width: 22px; height: 22px; flex: none; opacity: .7; }
+  .inv-code small { font-size: 14px; font-weight: 500; line-height: 1.45; opacity: .85; max-width: 34ch; }
+  /* código da academia ao lado do "+ Novo aluno" */
+  .cod-add { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+  .cod-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; background: var(--lilac); color: #1B1420; border: 0; border-radius: 14px; padding: 0 12px; cursor: pointer; font: inherit; flex: none; }
+  .cod-pill small { font-size: 12px; font-weight: 600; opacity: .8; }
+  .cod-pill b { font-size: 16px; font-weight: 800; letter-spacing: .1em; }
+  .cod-pill svg { width: 16px; height: 16px; flex: none; opacity: .7; }
+  /* código da academia na ficha do Admin */
+  .adm-code { display: inline-flex; align-items: center; gap: 8px; background: var(--lilac-soft); color: var(--lilac-ink); border: 0; border-radius: 10px; padding: 5px 10px; cursor: pointer; font: inherit; font-weight: 800; letter-spacing: .12em; }
+  .adm-code svg { width: 16px; height: 16px; flex: none; }
   .inv-head { display: flex; gap: 12px; align-items: flex-start; }
   .inv-head .grow { min-width: 0; flex: 1; }
   .inv-head b { display: block; font-size: 17px; }
@@ -2109,7 +2124,7 @@ async function joinCodeFind() {
 }
 function joinCodeMine() {
   if (!CLOUD || !isMestre()) return "";
-  if (!joinCode.asked) { joinCode.asked = true; rpc("my_join_code").then((c) => { joinCode.mine = c || ""; render(); }).catch(() => { joinCode.mine = ""; }); }
+  if (!joinCode.asked) { joinCode.asked = true; rpc("my_join_code").then((c) => { joinCode.mine = c || ""; render(); }).catch(() => { joinCode.mine = ""; setTimeout(() => { joinCode.asked = false; }, 20000); }); }
   if (!joinCode.mine) return "";
   return inviteCard();
 }
@@ -2381,7 +2396,7 @@ views.alunos = () => {
     <div class="box search">${icon("search")}<input id="q" placeholder="Buscar aluno" value="${esc(state.q)}" autocomplete="off" aria-label="Buscar aluno"></div>
     <div class="sec-h" style="margin:0;flex-wrap:wrap">
       <div class="chips">${["Todos", "Adulto", "Infantil"].map((f) => `<button class="chip ${state.aud === f ? "on" : ""}" data-a="aud" data-v="${f}">${f}</button>`).join("")}</div>
-      ${isMestre() ? `<button class="btn sm" data-a="newStudent">${icon("plus")}Novo aluno</button>` : ""}
+      ${isMestre() ? `<span class="cod-add">${joinCode.mine ? `<button type="button" class="cod-pill" data-a="joinCodeCopy" title="Código para o aluno entrar na academia. Toque para copiar." aria-label="Código da academia ${esc(joinCode.mine)}. Toque para copiar."><small>Código</small><b>${esc(joinCode.mine)}</b>${icon("copy")}</button>` : ""}<button class="btn sm" data-a="newStudent">${icon("plus")}Novo aluno</button></span>` : ""}
     </div>
     <div class="panel" style="padding:4px 12px"><div class="list">
       ${list.map((s) => studentRow(s, pctPill(attendancePct(s)))).join("") || empty("Nenhum aluno encontrado", "Confira a busca ou o filtro.")}
@@ -4266,7 +4281,10 @@ async function visitRpc(fn) {
   if (fn === "fin_get") return r.fin || { data: {}, version: 0 };
   if (fn === "billing_mine") return r.bill || null;
   if (fn === "list_projects") return r.projects || [];
-  if (fn === "my_join_code") return "";
+  if (fn === "my_join_code") {
+    if (!admCodes.map && admCodes.err !== "setup") { try { admCodes.map = (await rpcRaw("admin_join_codes")) || {}; admCodes.at = Date.now(); admCodes.err = ""; } catch (e) { if (/admin_join_codes|schema cache|Could not find/i.test((e && e.message) || "")) admCodes.err = "setup"; } }
+    return admCode(visit.pid);
+  }
   throw Object.assign(new Error(VISIT_MSG), { status: 403, visit: true });
 }
 /* monta (ou remonta) os dados da academia visitada; também desfaz qualquer coisa mexida na tela */
@@ -4282,6 +4300,7 @@ function visitReset() {
   if (fin) fin.key = "";
   pixVenc.data = null; pixVenc.err = ""; clearInterval(pixVenc.poll); pixVenc.poll = 0;
   state.payStep = ""; state.sheet = null;
+  joinCode.asked = false; joinCode.mine = null; /* o código é o da academia em que se está */
 }
 async function admVisit(pid) {
   if (visit || !isAdmin()) return;
@@ -4983,6 +5002,15 @@ function admPriceOf(a) {
   const r = dfRecommended(Number(a.students) || 0);
   return { v: r.preco, src: `indicado para ${Number(a.students) || 0} alunos`, guess: true };
 }
+/* código de entrada dos alunos de cada academia (só o Admin global; supabase/14_admin_codigos.sql) */
+var admCodes = { map: null, busy: false, err: "", at: 0 };
+function admCodesLoad() {
+  if (!CLOUD || !isAdmin() || admCodes.busy || admCodes.err === "setup" || Date.now() - admCodes.at < (admCodes.map ? 300000 : 30000)) return;
+  admCodes.busy = true; admCodes.at = Date.now();
+  rpcRaw("admin_join_codes").then((m) => { admCodes.map = m || {}; admCodes.err = ""; admCodes.busy = false; safeRender(); })
+    .catch((e) => { admCodes.busy = false; admCodes.err = /admin_join_codes|schema cache|Could not find/i.test((e && e.message) || "") ? "setup" : "net"; });
+}
+const admCode = (id) => (admCodes.map && admCodes.map[id]) || "";
 const admRow = (a) => { const st = admStOf(a); return { a, uf: admUfOf(a), st, plan: admPlanOf(a) || dfRecommended(Number(a.students) || 0), price: admPriceOf(a), pays: ADM_PAYING.includes(st), sub: ADM_SUBS.includes(st) }; };
 const admPill = (st) => { const [l, c] = ADM_ST[st] || [st, ""]; return `<span class="pill ${c}">${esc(l)}</span>`; };
 const admInitials = (n) => String(n || "?").split(/\s+/).filter((w) => w.length > 2 || /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
@@ -5138,16 +5166,17 @@ const ADM_FILTERS = [["todas", "Todas"], ["assinantes", "Assinantes"], ["teste",
 views.academias = () => {
   if (!isAdmin()) return `<div class="panel">${empty("Só o Admin global", "")}</div>`;
   const wait = admWait(adm, admLoad, "as academias"); if (wait) return wait;
+  admCodesLoad();
   const f = state.admF || "todas", uf = state.admUf || "", q = noAcc(state.admQ || "").trim();
   const R = adm.list.map(admRow);
   const pass = (r) => (f === "todas" || (f === "assinantes" ? r.sub : f === "semuf" ? !r.uf : r.st === f)) && (!uf || r.uf === uf)
-    && (!q || noAcc(`${r.a.name} ${r.a.city} ${(r.a.head || {}).name || ""} ${(r.a.head || {}).email || ""}`).includes(q));
+    && (!q || noAcc(`${r.a.name} ${r.a.city} ${(r.a.head || {}).name || ""} ${(r.a.head || {}).email || ""} ${admCode(r.a.id)}`).includes(q));
   const shown = R.filter(pass).sort((x, y) => Number(y.pays) - Number(x.pays) || y.price.v - x.price.v || x.a.name.localeCompare(y.a.name));
   const mrr = shown.filter((r) => r.pays).reduce((s, r) => s + r.price.v, 0);
   const n = (k) => R.filter((r) => (k === "todas" ? true : k === "assinantes" ? r.sub : k === "semuf" ? !r.uf : r.st === k)).length;
   return `<div class="stack adm">
     <div class="adm-top">
-      <div class="box search">${icon("search")}<input id="admQ" type="search" placeholder="Buscar academia, cidade ou Professor" value="${esc(state.admQ || "")}" autocomplete="off" aria-label="Buscar academia"></div>
+      <div class="box search">${icon("search")}<input id="admQ" type="search" placeholder="Buscar academia, cidade, Professor ou código" value="${esc(state.admQ || "")}" autocomplete="off" aria-label="Buscar academia"></div>
       <button class="btn sm" data-a="admNova">${icon("plus")}Cadastrar academia</button>
     </div>
     <div class="chips" role="tablist" aria-label="Filtrar academias">
@@ -5157,7 +5186,7 @@ views.academias = () => {
     ${group(`${shown.length} ${shown.length === 1 ? "academia" : "academias"}`, `<span class="muted small">${mrr ? `${brl(mrr)}/mês` : ""} <button class="link small" data-a="admReload">${adm.busy ? "Atualizando…" : "Atualizar"}</button></span>`,
       shown.length ? `<div class="list">${shown.map((r) => {
         const h = r.a.head || {};
-        return `<button class="row adm-row" data-a="admOpen" data-id="${esc(r.a.id)}">${admBadge(r.a)}<span class="grow"><b>${esc(r.a.name)}</b><small>${esc([r.a.city || (r.uf ? UFS[r.uf] : "Sem cidade"), h.name, `${Number(r.a.students) || 0} alunos`].filter(Boolean).join(" · "))}</small></span><span class="adm-price"><b>${brl(r.price.v)}</b><small>${r.price.guess ? "indicado" : r.plan ? r.plan.nome : "por mês"}</small></span>${admPill(r.st)}</button>`;
+        return `<button class="row adm-row" data-a="admOpen" data-id="${esc(r.a.id)}">${admBadge(r.a)}<span class="grow"><b>${esc(r.a.name)}</b><small>${esc([r.a.city || (r.uf ? UFS[r.uf] : "Sem cidade"), h.name, `${Number(r.a.students) || 0} alunos`, admCode(r.a.id) ? `Código ${admCode(r.a.id)}` : ""].filter(Boolean).join(" · "))}</small></span><span class="adm-price"><b>${brl(r.price.v)}</b><small>${r.price.guess ? "indicado" : r.plan ? r.plan.nome : "por mês"}</small></span>${admPill(r.st)}</button>`;
       }).join("")}</div>` : empty(R.length ? "Nenhuma academia aqui" : "Nenhuma academia ainda", R.length ? "Mude o filtro ou a busca." : "Toque em Cadastrar academia para criar a primeira."), "padding:4px 16px")}
   </div>`;
 };
@@ -5165,7 +5194,8 @@ views.academias = () => {
 sheets.admAcad = () => {
   const a = (adm.list || []).find((x) => x.id === state.sheet.id);
   if (!a) return `${sheetHead("Academia")}${empty("Academia não encontrada", "Atualize a lista.")}`;
-  const r = admRow(a), h = a.head || {}, m = a.adm || {}, b = a.bill || null;
+  admCodesLoad();
+  const r = admRow(a), h = a.head || {}, m = a.adm || {}, b = a.bill || null, cod = admCode(a.id);
   const fone = String(h.phone || "").replace(/\D/g, "");
   const info = (k, v) => (v ? `<div class="adm-i"><span>${k}</span><b>${v}</b></div>` : "");
   const ufOpts = `<option value="">${r.uf && !m.uf ? `Automático (${r.uf})` : "Escolha"}</option>` + Object.keys(UFS).sort().map((k) => opt(k, `${k} · ${UFS[k]}`, m.uf || "")).join("");
@@ -5174,6 +5204,7 @@ sheets.admAcad = () => {
     ${sheetHead(esc(a.name))}
     <div class="adm-head">${admBadge(a)}<div><b>${brl(r.price.v)}<small>/mês</small></b><span class="muted small">${esc(r.price.src)}</span></div>${admPill(r.st)}</div>
     <div class="adm-info">
+      ${info("Código de entrada dos alunos", cod ? `<button type="button" class="adm-code" data-a="admCodeCopy" data-v="${esc(cod)}" aria-label="Copiar o código ${esc(cod)}">${esc(cod)}${icon("copy")}</button>` : admCodes.err === "setup" ? "Falta rodar o 14_admin_codigos.sql" : "")}
       ${info("Cidade", esc(a.city || "—"))}
       ${info("Professor", esc(h.name || "—"))}
       ${info("E-mail", h.email ? `<a href="mailto:${esc(h.email)}">${esc(h.email)}</a>` : "")}
@@ -5275,6 +5306,7 @@ function ajudaChamados() {
 
 /* ---------- cliques, campos e formulários do Admin ---------- */
 function admClick(a, id, v) {
+  if (a === "admCodeCopy") { if (isAdmin() && v) pixCopy(v, "Código copiado."); return; }
   switch (a) {
     case "admReload": adm.at = tks.at = 0; adm.err = tks.err = ""; if (state.view === "chamados") tkLoad(); else { admLoad(); tkLoad(); } render(); return;
     case "admF": state.admF = v; render(); return;
@@ -5512,14 +5544,22 @@ function joinResume() {
   state.email = session.email;
   return true;
 }
+/* o código da academia, bem destacado: é o que o aluno digita ao criar a conta */
+const inviteCodeBox = () => `<div class="inv-code">
+    <span class="inv-code-t">Dê esse código para o seu aluno</span>
+    <button type="button" class="inv-code-v" data-a="joinCodeCopy" aria-label="Copiar o código ${esc(joinCode.mine)}">${esc(joinCode.mine)}${icon("copy")}</button>
+    <small>O aluno digita esse código ao criar a conta no Dojo Fácil e o pedido chega para você aceitar. Toque no código para copiar.</small>
+  </div>`;
+const inviteText = (name, code) => `Oss! Para entrar na ${name} pelo Dojo Fácil, abra este link e faça seu cadastro: ${inviteLink(code)}\nSe o app pedir, o código da academia é ${code}`;
 /* Início do Professor: atalho para o link de cadastro, enquanto a turma é pequena */
 function inviteHomeCard() {
   if (!CLOUD || !isMestre()) return "";
   joinCodeMine(); /* busca o código da academia (uma vez só) */
   if (!joinCode.mine || myStudents().filter((x) => x.active).length >= 10) return "";
-  const link = inviteLink(joinCode.mine), txt = `Oss! Para entrar na ${project(myPid()).name} pelo Dojo Fácil, abra este link e faça seu cadastro: ${link}`;
+  const txt = inviteText(project(myPid()).name, joinCode.mine);
   return `<div class="panel inv-card">
-    <div class="inv-head"><span class="bdg">${icon("qr")}</span><span class="grow"><b>Cadastre seus alunos pelo link</b><small>Mande o link ou mostre o QR Code. O aluno se cadastra sozinho, já na sua academia, e você só aceita o pedido.</small></span></div>
+    ${inviteCodeBox()}
+    <div class="inv-head"><span class="bdg">${icon("qr")}</span><span class="grow"><b>Ou mande o link de cadastro</b><small>Pelo link ou pelo QR Code o aluno nem precisa digitar o código: o cadastro já cai na sua academia e você só aceita o pedido.</small></span></div>
     <div class="inv-acts">
       <button class="btn sm" data-a="inviteQr">${icon("qr")}QR Code</button>
       <a class="btn sm outline" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${icon("chat")}WhatsApp</a>
@@ -5536,7 +5576,7 @@ function inviteNudge(s, p) {
 /* ---------- lado do Professor: link, WhatsApp e cartaz com QR Code ---------- */
 function inviteCard() {
   const code = joinCode.mine, link = inviteLink(code), name = project(myPid()).name;
-  const txt = `Oss! Para entrar na ${name} pelo Dojo Fácil, abra este link e faça seu cadastro: ${link}`;
+  const txt = inviteText(name, code);
   return `<div class="panel inv-card">
     <div class="inv-head"><span class="bdg">${icon("qr")}</span><span class="grow"><b>Link de cadastro dos alunos</b><small>O aluno abre o link ou aponta a câmera para o QR Code e o cadastro já cai na sua academia. Depois é só você aceitar.</small></span></div>
     <button type="button" class="inv-link" data-a="inviteCopy" aria-label="Copiar o link de cadastro">${esc(link.replace(/^https?:\/\//, ""))}</button>
@@ -5545,7 +5585,6 @@ function inviteCard() {
       <a class="btn sm outline" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${icon("chat")}WhatsApp</a>
       <button class="btn sm outline" data-a="inviteCopy">${icon("copy")}Copiar link</button>
     </div>
-    <p class="muted small" style="margin:10px 0 0">Código da academia, para quem preferir digitar: <b style="color:var(--ink)">${esc(code)}</b></p>
   </div>`;
 }
 function qrLoad() {
