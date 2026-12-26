@@ -6778,6 +6778,15 @@ document.addEventListener("submit", (e) => {
   }
 });
 
+/* link da página de vendas (?criar=academia): abre direto no cadastro da academia */
+function createStart() {
+  try {
+    if (!/[?&#]criar=academia(?![A-Za-z0-9])/i.test(location.search + location.hash)) return;
+    history.replaceState(null, "", location.pathname);
+    if (!state.user && ["welcome", "login", "tipo"].includes(state.screen)) state.screen = "mestre";
+  } catch (e) {}
+}
+createStart();
 render();
 inviteStart();
 
