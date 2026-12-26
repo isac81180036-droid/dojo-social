@@ -4445,8 +4445,10 @@ function payOpen() {
   state.payStep = "checkout"; pixVenc.data = null; pixVenc.err = ""; pixVenc.tab = "pix";
   pixLoad(); payPollStart(); window.scrollTo(0, 0);
 }
+/* App instalado pela Google Play: a loja não permite vender a assinatura por fora dela, então o app da loja não mostra planos, preços, teste com cartão nem pagamento. */
+const DF_LOJA = (() => { try { if (/[?&]loja=android\b/.test(location.search)) localStorage.setItem("df-loja", "android"); return localStorage.getItem("df-loja") === "android" || /^android-app:\/\//.test(document.referrer); } catch (e) { return /[?&]loja=android\b/.test(location.search); } })();
 function pixMaybe() {
-  if (pixVenc.shown || state.sheet || introOpen || !state.user || !DF_PAY.ativo || !isMestre() || isAdmin()) return;
+  if (pixVenc.shown || DF_LOJA || state.sheet || introOpen || !state.user || !DF_PAY.ativo || !isMestre() || isAdmin()) return;
   if (!bill.loaded) { billLoad(); return; }
   if (!bill.data || bill.data.status !== "atrasado" || state.payStep === "checkout") return;
   pixVenc.shown = true; pixVenc.tab = "pix"; state.sheet = { kind: "pixVenc" }; pixLoad(); payPollStart();
@@ -4644,6 +4646,11 @@ views.assinatura = () => {
   if (!state.payPlan || !dfFits(DF_PLANOS.find((p) => p.id === state.payPlan) || rec, n)) state.payPlan = rec.id;
   const sel = DF_PLANOS.find((p) => p.id === state.payPlan) || rec;
   const free = false; // toda academia escolhe um plano
+  if (DF_LOJA) { // app da Google Play: só a situação, conferir, cancelar e sair
+    billLoad();
+    const lb = DF_PAY.ativo && bill.data;
+    return `<div class="stack"><div class="panel"><div class="row"><span class="grow"><b>${esc(lb ? billText(lb) : "Sem assinatura ativa")}</b><small>A assinatura do Dojo Fácil não é contratada nem paga por este aplicativo.</small></span></div><button type="button" class="btn outline" style="margin-top:12px" data-a="payCheck">Conferir minha assinatura</button>${billLive(lb) ? `<button class="link small" style="margin-top:10px" data-a="payCancel">Cancelar assinatura</button>` : ""}</div><button class="df-lock-out" data-a="logout">Sair da conta</button><p class="muted small" style="text-align:center;margin:6px 0 0;line-height:1.6">Seus dados continuam guardados. <a href="termos-de-uso.html" target="_blank" rel="noopener">Termos de Uso</a> · <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="excluir-conta.html" target="_blank" rel="noopener">Excluir conta e dados</a></p></div>`;
+  }
   if (state.payStep === "checkout" && DF_PAY.ativo) return payInApp(sel, n);
   if (state.payStep === "pagar" && !free) return DF_PAY.ativo ? payAsaas(sel, n) : payCheckout(sel, n);
   billLoad();
@@ -4856,7 +4863,7 @@ function payClick(a, id, v) {
 function payMaisRow() {
   if (!isMestre()) return "";
   const n = dfCount(), rec = dfRecommended(n), free = false;
-  return `<button class="row" data-a="payOpen"><span class="grow">Plano do Dojo Fácil<small>${free ? "" : `${rec.nome} indicada · ${n} ${n === 1 ? "aluno" : "alunos"} · ${brl(rec.preco)}/mês`}</small></span>${chev()}</button>`;
+  return `<button class="row" data-a="payOpen"><span class="grow">Plano do Dojo Fácil<small>${free || DF_LOJA ? "" : `${rec.nome} indicada · ${n} ${n === 1 ? "aluno" : "alunos"} · ${brl(rec.preco)}/mês`}</small></span>${chev()}</button>`;
 }
 
 /* ================= LEADS (contatos que chegam pelo formulário da página de vendas) =================
@@ -7060,7 +7067,7 @@ function createStart() {
     const m = /[?&#]plano=([a-z]+)/i.exec(u);
     history.replaceState(null, "", location.pathname);
     if (m && DF_PLANOS.some((p) => p.id === m[1].toLowerCase())) state.ckPlan = m[1].toLowerCase();
-    if (!state.user && ["welcome", "login", "tipo"].includes(state.screen)) { state.screen = CLOUD && DF_PAY.ativo ? "assinar" : "mestre"; svSend("checkout", state.ckPlan); }
+    if (!state.user && ["welcome", "login", "tipo"].includes(state.screen)) { state.screen = CLOUD && DF_PAY.ativo && !DF_LOJA ? "assinar" : "mestre"; if (!DF_LOJA) svSend("checkout", state.ckPlan); }
   } catch (e) {}
 }
 /* volta da página do cartão (?cartao=ok ou ?cartao=nao). Quem confirma o teste é o servidor, não este endereço */
