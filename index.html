@@ -644,6 +644,15 @@
   .df-feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
   .df-feats li { display: flex; gap: 10px; align-items: flex-start; }
   .df-feats svg { width: 20px; height: 20px; fill: var(--pos); flex: none; }
+  .ck-safe { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .ck form h2 { margin-top: 28px; }
+  .ck form h2:first-child { margin-top: 0; }
+  .ck .lead { max-width: none; }
+  .ck-note { margin: 12px 0 0; }
+  .ck-total { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 20px; padding: 14px 16px; margin: 20px 0 14px; }
+  .ck-total .grow { min-width: 0; }
+  .ck-total .grow b { display: block; font-size: 17px; }
+  .ck-total small { display: block; color: var(--muted); font-size: 13px; }
   .df-sum { display: flex; align-items: center; gap: 14px; background: var(--surface); border-radius: 20px; padding: 14px 16px; }
   .df-sum .grow { min-width: 0; }
   .df-sum .grow b { display: block; font-size: 17px; }
@@ -1513,9 +1522,11 @@ async function afterAuth() {
       resetSync(); state.user = null; db.projects = mapProjects(r.projects); db.staff = extHeads(db.projects, null);
       if (invite.proj && !db.projects.some((x) => x.id === invite.proj.id)) { db.projects.push(invite.proj); db.staff = db.staff.concat(extHeads([invite.proj], null)); }
       const resume = joinResume();
-      Object.assign(state, { screen: resume ? "profile" : "tipo", password: "", password2: "", sheet: null });
+      const keepCk = !resume && state.screen === "assinar";
+      Object.assign(state, { screen: resume ? "profile" : keepCk ? "assinar" : "tipo", password: "", password2: "", sheet: null });
+      if (keepCk && session && !state.mEmail) state.mEmail = session.email;
       render(); window.scrollTo(0, 0);
-      toast(resume ? "Sua conta já existe. Falta só terminar o cadastro na academia." : "Seu e-mail ainda não está em nenhuma academia. Escolha: aluno ou professor.");
+      if (!keepCk) toast(resume ? "Sua conta já existe. Falta só terminar o cadastro na academia." : "Seu e-mail ainda não está em nenhuma academia. Escolha: aluno ou professor.");
       return false;
     }
     resetSync();
@@ -1796,7 +1807,7 @@ function navItems() {
   if (isMestre()) items.push(["equipe", "Equipe", "staff"]);
   if (isMestre()) { finEnsure(); if (finPaid()) items.splice(5, 0, ["financeiro", "Financeiro", "money"]); }
   if (typeof payCard !== "undefined" && payCard && state.view !== "assinatura" && (payCard.num || payCard.cvv || payCard.done)) payClear();
-  if (isAdmin()) items.splice(1, 0, ...ADM_NAV.slice(0, 3), ["insights", "Insights", "chart"], ["leads", "Leads", "people"]);
+  if (isAdmin()) items.splice(1, 0, ...ADM_NAV.slice(0, 3), ["insights", "Insights", "chart"], ["leads", "Site", "people"]);
   return canTeach() ? items : items.filter(([k]) => k !== "chamada" && k !== "graduacao");
 }
 
@@ -3373,9 +3384,10 @@ views.funcoes = () => {
   </div>`;
 };
 
-const TITLES = { insights: "Insights", inicio: "Início", chamada: "Chamada", mural: "Mural do tatame", alunos: "Alunos", aluno: "Ficha do aluno", agenda: "Agenda e escala", graduacao: "Graduação", campeonatos: "Campeonatos", funcoes: "Funções da equipe", financeiro: "Financeiro", assinatura: "Plano e pagamento", leads: "Leads", painel: "Painel do Admin", academias: "Academias", chamados: "Chamados", estudos: "Estudos", equipe: "Equipe técnica", mais: "Mais" };
+const TITLES = { insights: "Insights", inicio: "Início", chamada: "Chamada", mural: "Mural do tatame", alunos: "Alunos", aluno: "Ficha do aluno", agenda: "Agenda e escala", graduacao: "Graduação", campeonatos: "Campeonatos", funcoes: "Funções da equipe", financeiro: "Financeiro", assinatura: "Plano e pagamento", leads: "Página de vendas", painel: "Painel do Admin", academias: "Academias", chamados: "Chamados", estudos: "Estudos", equipe: "Equipe técnica", mais: "Mais" };
 
 function shell() {
+  if (isAdmin()) svOff();
   if (isAdminOnly() && !ADM_VIEWS.includes(state.view)) state.view = "painel";
   if (isMestre() && !visit && admStale(myTk, 120000)) setTimeout(myTkLoad, 0);
   const gate = dfGate();
@@ -3734,7 +3746,6 @@ function render(focusId) {
     app.innerHTML = shell();
   }
   sheetRoot.innerHTML = state.sheet && (state.user || state.sheet.kind === "opcoes" || state.sheet.kind === "novaSenha" || state.sheet.kind === "esqueci") ?`<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-modal="true">${sheets[state.sheet.kind]()}</div></div>` : "";
-  if (state.user && !introOpen) setTimeout(maybeShowIntro, 400);
   if (state.user && !pixVenc.shown) setTimeout(pixMaybe, 900);
   if (CLOUD) hydrateVideos();
   if (focusId) {
@@ -3743,20 +3754,10 @@ function render(focusId) {
   }
 }
 /* ================= VÍDEO DE BOAS-VINDAS =================
-   Aparece uma única vez para cada aluno e para cada membro da equipe (professor, instrutor, monitor), na versão vertical no celular em pé
-   e horizontal no computador. O X para fechar só aparece no fim do vídeo. Fica salvo em db.introSeen. */
+   Não abre mais sozinho para ninguém (pedido do isac, 26/12). Só toca se a pessoa abrir em Mais › Sobre › Vídeo de boas-vindas,
+   na versão vertical no celular em pé e horizontal no computador. */
 const INTRO = { h: "dojo-social-comercial.mp4", v: "dojo-social-comercial-vertical.mp4", ph: "dojo-social-capa.jpg", pv: "dojo-social-capa-vertical.jpg" };
 let introOpen = false;
-function maybeShowIntro() {
-  if (introOpen || !state.user || visit) return;
-  const staff = isStaff();
-  const sid = staff ? state.user.staffId : state.user.studentId;
-  if (!sid || !(staff ? staffById(sid) : student(sid))) return;
-  if (CLOUD && !sync.version) return; // espera os dados do servidor para não repetir em outro aparelho
-  if ((db.introSeen || {})[sid]) return;
-  if (!staff && student(sid).req) return; // aluno ainda aguardando o Professor aceitar
-  openIntro(sid, false);
-}
 function markIntroSeen(sid) {
   if (!sid) return;
   db.introSeen = db.introSeen || {};
@@ -4844,12 +4845,79 @@ function leadClick(a, id, v) {
 }
 document.addEventListener("change", (e) => { const t = e.target; if (t.classList && t.classList.contains("lead-st")) leadSet(t.dataset.lead, t.value); });
 
+/* ================= ADMIN GLOBAL: VISITAS DA PÁGINA DE VENDAS =================
+   A página de vendas grava cada visita (supabase/13_visitas_site.sql) e o Admin global vê aqui, em Site › Visitas.
+   Fica guardado só um código aleatório do navegador, a hora, de onde a pessoa veio, o aparelho e o plano em que tocou.
+   O site e o app ficam no mesmo endereço, então dividem o mesmo código (localStorage "df_vid"). */
+var sv = { list: null, busy: false, err: "", at: 0 };
+const svVid = () => { try { const v = localStorage.getItem("df_vid") || ""; return /^[a-z0-9]{12,32}$/.test(v) && !localStorage.getItem("df_vid_off") ? v : ""; } catch (e) { return ""; } };
+function svSend(kind, plan) { const v = svVid(); if (!v || !CLOUD) return; Promise.resolve().then(() => rpcRaw("site_visit", { p_visitor: v, p_kind: kind, p_plan: plan || null }, true)).catch(() => {}); }
+function svClaim() { const v = svVid(); if (!v || !CLOUD) return; Promise.resolve().then(() => rpcRaw("site_visit_claim", { p_visitor: v })).catch(() => {}); }
+let svOffDone = false;
+function svOff() { if (svOffDone) return; svOffDone = true; try { localStorage.setItem("df_vid_off", "1"); } catch (e) {} } // o aparelho do Admin não entra na conta
+async function svLoad() {
+  if (sv.busy || !isAdmin()) return;
+  if (!CLOUD) { sv.list = []; sv.err = ""; sv.at = Date.now(); safeRender(); return; }
+  sv.busy = true;
+  try { const r = await rpc("admin_site_visits", { p_days: 30 }); sv.list = (r && r.visitors) || []; sv.err = ""; sv.at = Date.now(); }
+  catch (e) { sv.err = /admin_site_visits|schema cache|Could not find/i.test(e.message || "") ? "setup" : "net"; }
+  sv.busy = false; safeRender();
+}
+const SV_REF = [[/instagram/, "Instagram"], [/facebook|fb\.com|fb\.me/, "Facebook"], [/google/, "Google"], [/whatsapp|wa\.me/, "WhatsApp"], [/youtube|youtu\.be/, "YouTube"], [/tiktok/, "TikTok"], [/bing\./, "Bing"], [/linktr\.ee/, "Linktree"], [/^t\.co$|twitter|^x\.com$/, "X (Twitter)"]];
+const svFrom = (x) => { const s = [x.src, x.ref].filter(Boolean); if (!s.length) return "Link direto"; const hit = SV_REF.find(([re]) => s.some((t) => re.test(t))); return hit ? hit[1] : (x.ref || x.src); };
+const SV_DEV = { celular: "Celular", tablet: "Tablet", computador: "Computador" };
+const SV_PER = [["hoje", "Hoje"], ["7", "7 dias"], ["30", "30 dias"]];
+const svIn = (x, per) => { const t = new Date(x.last).getTime(); if (per === "hoje") return iso(new Date(t)) === TODAY(); return Date.now() - t < Number(per) * 864e5; };
+const svPlan = (id) => (DF_PLANOS.find((p) => p.id === id) || {}).nome || "";
+function svView() {
+  if (admStale(sv)) setTimeout(svLoad, 0);
+  const reload = `<button class="btn sm" data-a="leadSvReload">${icon("restore")}Atualizar</button>`;
+  if (sv.err === "setup") return `<div class="panel">${empty("Falta ativar as visitas", "Rode o arquivo 13_visitas_site.sql no Supabase (SQL Editor) e toque em Atualizar.", reload)}</div>`;
+  if (!sv.list) return `<div class="panel">${empty(sv.err ? "Sem conexão" : "Carregando as visitas…", sv.err ? "Confira a internet e toque em Atualizar." : "Um instante.", sv.err ? reload : "")}</div>`;
+  const per = state.svPer || "7", all = sv.list.filter((x) => svIn(x, per));
+  const cnt = (f) => all.filter(f).length;
+  const from = {}; all.forEach((x) => { const k = svFrom(x); from[k] = (from[k] || 0) + 1; });
+  const origins = Object.entries(from).sort((a, b) => b[1] - a[1]);
+  const shown = all.slice(0, 100);
+  return `<div class="stack">
+    <div class="chips" role="tablist" aria-label="Período">${SV_PER.map(([k, l]) => `<button class="chip ${k === per ? "on" : ""}" role="tab" aria-selected="${k === per}" data-a="leadSvPer" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="kpis">
+      <div class="kpi"><span>Visitantes</span><b>${all.length}</b></div>
+      <div class="kpi"><span>Tocaram em Assinar</span><b>${cnt((x) => x.clicked || x.checkout || x.account)}</b></div>
+      <div class="kpi"><span>Abriram o checkout</span><b>${cnt((x) => x.checkout || x.account)}</b></div>
+      <div class="kpi"><span>Criaram a conta</span><b class="${cnt((x) => x.account) ? "pos" : ""}">${cnt((x) => x.account)}</b></div>
+    </div>
+    ${origins.length ? group("De onde vieram", "", `<div class="list">${origins.map(([k, n]) => `<div class="row static"><span class="grow"><b>${esc(k)}</b></span><b>${n}</b></div>`).join("")}</div>`, "padding:4px 16px") : ""}
+    ${group("Quem entrou", `<button class="link small" data-a="leadSvReload">${sv.busy ? "Atualizando…" : "Atualizar"}</button>`, shown.length ? `<div class="list">${shown.map((x) => {
+      const st = x.account ? ["pos", "Criou a conta"] : x.checkout ? ["blue", "Abriu o checkout"] : x.clicked ? ["", "Tocou em Assinar"] : null;
+      const bits = [svFrom(x), SV_DEV[x.device] || "", leadWhen(x.last), x.visits > 1 ? `${x.visits} visitas` : "", x.plan && !x.account ? svPlan(x.plan) : ""].filter(Boolean);
+      return `<div class="row static">${icon("person")}<span class="grow"><b>${x.project ? esc(x.project) : `Visitante ${esc(String(x.id || "").toUpperCase())}`}</b><small>${esc(bits.join(" · "))}</small></span>${st ? `<span class="pill ${st[0]}">${st[1]}</span>` : ""}</div>`;
+    }).join("")}</div>${all.length > shown.length ? `<p class="muted small" style="text-align:center;margin:10px 0 6px">Mostrando os 100 mais recentes de ${all.length}.</p>` : ""}` : empty("Ninguém neste período", sv.list.length ? "Escolha um período maior acima." : "Quando alguém abrir a página de vendas, aparece aqui."), "padding:4px 16px")}
+    <p class="muted small" style="text-align:center;margin:0;line-height:1.5">Quem visita não se identifica: cada pessoa aparece como um visitante sem nome até criar a conta. Suas próprias visitas neste aparelho não entram na conta.</p>
+  </div>`;
+}
+{ const leadsView = views.leads;
+  views.leads = () => {
+    if (!isAdmin()) return leadsView();
+    const tab = state.siteTab || "visitas";
+    return `<div class="stack"><div class="chips" role="tablist" aria-label="Página de vendas">${[["visitas", "Visitas"], ["contatos", "Contatos antigos"]].map(([k, l]) => `<button class="chip ${k === tab ? "on" : ""}" role="tab" aria-selected="${k === tab}" data-a="leadSiteTab" data-v="${k}">${l}</button>`).join("")}</div>${tab === "contatos" ? leadsView() : svView()}</div>`;
+  };
+  const leadClick0 = leadClick;
+  leadClick = function (a, id, v) {
+    if (!isAdmin()) return;
+    if (a === "leadSiteTab") { state.siteTab = v; render(); return; }
+    if (a === "leadSvPer") { state.svPer = v; render(); return; }
+    if (a === "leadSvReload") { sv.err = ""; sv.at = 0; svLoad(); render(); return; }
+    return leadClick0(a, id, v);
+  };
+}
+
 /* ================= ADMIN GLOBAL: painel, mapa, academias, mensalidades e chamados =================
    Só o e-mail que está em app_admins (supabase/09_admin.sql). Se o Admin não faz parte de nenhuma academia,
    entra num modo só de administração (state.user.role = "admin"). Sem servidor (modo demonstração),
    os mesmos dados ficam neste navegador (db.admAcad e db.tickets). */
 const isAdminOnly = () => !!(state.user && state.user.role === "admin");
-const ADM_NAV = [["painel", "Painel", "chart"], ["academias", "Academias", "staff"], ["chamados", "Chamados", "chat"], ["leads", "Leads", "people"]];
+const ADM_NAV = [["painel", "Painel", "chart"], ["academias", "Academias", "staff"], ["chamados", "Chamados", "chat"], ["leads", "Site", "people"]];
 const ADM_VIEWS = ["painel", "academias", "chamados", "leads", "mais"];
 const UFS = { AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul", MG: "Minas Gerais", PA: "Pará", PB: "Paraíba", PR: "Paraná", PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins" };
 /* contorno dos estados (IBGE, simplificado) e o centro de cada um, em coordenadas do desenho 473 × 486 */
@@ -6778,12 +6846,126 @@ document.addEventListener("submit", (e) => {
   }
 });
 
-/* link da página de vendas (?criar=academia): abre direto no cadastro da academia */
+/* ================= CHECKOUT DE QUEM VEM DA PÁGINA DE VENDAS (?criar=academia&plano=azul) =================
+   Numa tela só o Professor escolhe o plano, cria a conta, cadastra a academia e informa o CPF/CNPJ.
+   Em seguida a fatura abre aqui mesmo no app (Pix, boleto ou cartão). O valor é decidido no servidor (asaas-assinar). */
+var ck = { busy: "", made: "" };
+const ckPlan = () => DF_PLANOS.find((p) => p.id === state.ckPlan) || DF_PLANOS[0];
+const ckDigits = (v) => String(v || "").replace(/\D/g, "");
+const ckDocFmt = (v) => {
+  const d = ckDigits(v).slice(0, 14);
+  if (d.length <= 11) return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 9)].filter(Boolean).join(".") + (d.length > 9 ? "-" + d.slice(9) : "");
+  return `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}${d.length > 12 ? "-" + d.slice(12) : ""}`;
+};
+function ckCpfOk(d) {
+  if (/^(\d)\1{10}$/.test(d)) return false;
+  for (let t = 9; t < 11; t++) { let s = 0; for (let i = 0; i < t; i++) s += Number(d[i]) * (t + 1 - i); if (((s * 10) % 11) % 10 !== Number(d[t])) return false; }
+  return true;
+}
+auth.assinar = () => {
+  const sel = ckPlan(), same = !!(session && session.email === (state.mEmail || "").trim().toLowerCase());
+  return `
+    <div class="screen onb ck">
+      <div class="onb-top"><button class="sq-btn" data-a="goAuth" data-to="login" aria-label="Voltar">${icon("back", "")}</button><span class="ck-safe">${icon("lock", "i", "width:16px;height:16px")}Pagamento seguro</span></div>
+      <h1 class="big">Assine o Dojo Fácil</h1>
+      <p class="lead">Escolha o plano, crie sua conta e pague por Pix, boleto ou cartão. O app é liberado assim que o pagamento é confirmado.</p>
+      <form id="ckForm" novalidate>
+        <h2>1. Escolha o plano</h2>
+        <div class="df-plans" role="radiogroup" aria-label="Planos do Dojo Fácil">
+          ${DF_PLANOS.map((p) => `<button type="button" class="df-plan ${p.id === sel.id ? "on" : ""}" role="radio" aria-checked="${p.id === sel.id}" data-a="ckPlan" data-v="${p.id}">
+            <span class="df-belt ${p.id}" style="background:${p.cor}"><i></i></span>
+            <span class="df-name"><b>${p.nome}</b><small>${dfLimit(p)}</small></span>
+            <span class="df-price"><b>${brl(p.preco)}</b><small>/mês</small></span>
+          </button>`).join("")}
+        </div>
+        <p class="hint ck-note">Preço promocional, por tempo limitado. Escolha pelo número de alunos da sua academia. Dá para mudar de plano depois.</p>
+        <h2>2. Sua academia</h2>
+        ${field({ id: "mProj", label: "Nome da academia", ic: "grid", placeholder: "Ex.: Guerreiros do Tatame", value: state.mProj, ac: "organization" })}
+        ${field({ id: "mName", label: "Seu nome completo", ic: "person", placeholder: "Nome e sobrenome", value: state.mName, ac: "name" })}
+        <h2>3. Sua conta</h2>
+        ${field({ id: "mEmail", label: "E-mail de acesso", ic: "email", type: "email", placeholder: "seu@email.com", value: state.mEmail, ac: "email" })}
+        ${same ? "" : passFields()}
+        <h2>4. Dados para a cobrança</h2>
+        ${field({ id: "ckDoc", label: "CPF ou CNPJ de quem paga", hint: "Necessário para gerar o Pix e o boleto.", ic: "credit", placeholder: "000.000.000-00", value: state.ckDoc || "", mode: "numeric" })}
+        <div class="ck-total">
+          <span class="df-belt ${sel.id}" style="background:${sel.cor}"><i></i></span>
+          <span class="grow"><b>${sel.nome}</b><small>${dfLimit(sel)} · assinatura mensal</small></span>
+          <span class="df-price"><b>${brl(sel.preco)}</b><small>/mês</small></span>
+        </div>
+        <button class="btn" type="submit" ${ck.busy ? "disabled" : ""}>${ck.busy ? `<span class="lg-spin" aria-hidden="true"></span>${ck.busy}` : `${icon("lock")}Ir para o pagamento · ${brl(sel.preco)}`}</button>
+        <p class="muted small" style="margin:14px 4px 0;text-align:center;line-height:1.5"><b>Total: ${brl(sel.preco)} por mês.</b> A primeira fatura vence hoje e o app é liberado quando ela for paga. A assinatura renova sozinha todo mês; cancele quando quiser. Se cancelar em até 7 dias da primeira assinatura, devolvemos o valor pago.</p>
+        <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O pagamento é processado pelo Asaas. Seu nome, CPF/CNPJ e e-mail são enviados ao Asaas para criar a cobrança. Ao continuar, você concorda com os Termos de Uso e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+      </form>
+      <div class="signup"><span>Já tem conta?</span><button class="link" data-a="goAuth" data-to="login">Entrar</button></div>
+    </div>`;
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest && e.target.closest('[data-a="ckPlan"]');
+  if (!el || state.user || ck.busy) return;
+  state.ckPlan = el.dataset.v; render();
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.id !== "ckDoc") return;
+  t.value = ckDocFmt(t.value); state.ckDoc = t.value;
+});
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "ckForm") return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (ck.busy) return;
+  const sel = ckPlan();
+  const name = (state.mProj || "").trim().replace(/\s+/g, " "), person = (state.mName || "").trim().replace(/\s+/g, " ");
+  const email = (state.mEmail || "").trim().toLowerCase(), doc = ckDigits(state.ckDoc);
+  const bad = (msg, id) => { toast(msg); const el = document.getElementById(id); if (el) el.focus(); };
+  if (name.length < 3) return bad("Digite o nome da academia.", "mProj");
+  if (person.split(" ").length < 2) return bad("Digite seu nome e sobrenome.", "mName");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return bad("Digite um e-mail válido.", "mEmail");
+  if (!(session && session.email === email) && !passOk()) return;
+  if (doc.length !== 11 && doc.length !== 14) return bad("Digite um CPF (11 números) ou CNPJ (14 números).", "ckDoc");
+  if (doc.length === 11 && !ckCpfOk(doc)) return bad("Este CPF não é válido. Confira os números.", "ckDoc");
+  const step = (t) => { ck.busy = t; render(); };
+  step("Criando sua conta…");
+  try {
+    if (!(await ensureSession(email, state.password))) return step("");
+    let r = await rpc("get_data");
+    if (!r.member) { const c = await rpc("claim_account"); if (c && c.ok) r = await rpc("get_data"); }
+    if (r.member && ck.made !== email) { // este e-mail já era de uma conta: entra nela (se faltar pagar, o app mostra a fatura)
+      ck.busy = "";
+      if (await afterAuth()) toast("Este e-mail já tem conta no Dojo Fácil. Entramos nela."); else render();
+      return;
+    }
+    if (!r.member) {
+      step("Cadastrando a academia…");
+      const used = new Set((db.projects || []).map((p) => p.color));
+      await rpc("create_project", { p_name: name, p_city: "", p_color: PROJ_COLORS.find((c) => !used.has(c)) || PROJ_COLORS[0], p_person: { name: person, belt: "preta", degrees: 0, phone: "" } });
+      ck.made = email; svClaim();
+      await finInitKind();
+    }
+    step("Abrindo o pagamento…");
+    let j = null, payErr = "";
+    try { j = await billCall({ acao: "assinar", plano: sel.id, nome: person, cpfCnpj: doc, volta: location.origin + location.pathname }); }
+    catch (err) { payErr = err.message || "Não deu para abrir o pagamento agora."; }
+    if (payErr && /CPF|CNPJ/i.test(payErr)) { step(""); return bad(payErr, "ckDoc"); } // corrige o documento e tenta de novo, sem sair desta tela
+    ck.busy = ""; state.payPlan = sel.id;
+    if (!(await afterAuth())) { render(); return; }
+    state.ckDoc = "";
+    if (j && j.url) {
+      pixVenc.url = /^https:\/\//.test(j.url) ? j.url : "";
+      state.view = "assinatura"; payOpen(); // a fatura abre aqui mesmo: Pix, boleto ou cartão
+      toast(`“${name}” cadastrada! Falta só o pagamento.`);
+    } else toast(payErr ? `Sua conta foi criada, mas o pagamento não abriu: ${payErr}` : "Conta criada. Escolha o plano para continuar.");
+  } catch (err) { ck.busy = ""; toast(err.message || "Não foi possível concluir agora. Tente de novo."); render(); }
+}, true);
+
+/* link da página de vendas: ?criar=academia abre o checkout (com &plano=azul já vem com o plano marcado) */
 function createStart() {
   try {
-    if (!/[?&#]criar=academia(?![A-Za-z0-9])/i.test(location.search + location.hash)) return;
+    const u = location.search + location.hash;
+    if (!/[?&#]criar=academia(?![A-Za-z0-9])/i.test(u)) return;
+    const m = /[?&#]plano=([a-z]+)/i.exec(u);
     history.replaceState(null, "", location.pathname);
-    if (!state.user && ["welcome", "login", "tipo"].includes(state.screen)) state.screen = "mestre";
+    if (m && DF_PLANOS.some((p) => p.id === m[1].toLowerCase())) state.ckPlan = m[1].toLowerCase();
+    if (!state.user && ["welcome", "login", "tipo"].includes(state.screen)) { state.screen = CLOUD && DF_PAY.ativo ? "assinar" : "mestre"; svSend("checkout", state.ckPlan); }
   } catch (e) {}
 }
 createStart();
