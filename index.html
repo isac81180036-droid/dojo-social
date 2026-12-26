@@ -4380,9 +4380,10 @@ async function billLoad(force) {
   bill.busy = true;
   try {
     bill.data = await rpc("billing_mine"); bill.err = false;
-    if (bill.data && bill.data.status === "pendente" && isMestre() && !visit) { // cartão em andamento: pergunta ao Asaas se já foi cadastrado
+    if (bill.data && (bill.data.status === "pendente" || isCardDue(bill.data)) && isMestre() && !visit) { // cartão em andamento: pergunta ao Asaas como está
       const j = await billCall({ acao: "conferir" }).catch(() => null);
-      if (j && j.status === "cortesia") { bill.data = await rpc("billing_mine"); toast("Cartão cadastrado. Seu teste grátis começou!"); }
+      if (j && j.status === "cortesia") { bill.data = await rpc("billing_mine"); if (isCardTrial(bill.data)) toast("Cartão cadastrado. Seu teste grátis começou!"); }
+      else if (j && ["ativo", "atrasado"].includes(j.status)) bill.data = await rpc("billing_mine");
     }
   } catch (e) { bill.data = null; bill.err = true; }
   bill.busy = false; bill.loaded = true; render();
@@ -4560,9 +4561,13 @@ function pixClick(a, v) {
 /* teste de 7 dias com cartão: no servidor é "cortesia" com um plano de verdade (a cortesia dada pela equipe tem plan = "cortesia") */
 const TESTE_DIAS = 7;
 const isCardTrial = (b) => !!b && b.status === "cortesia" && DF_PLANOS.some((p) => p.id === b.plan);
+/* cancelou depois de pagar: usa até o fim do período pago (o servidor só deixa next_due em quem já tinha pago) */
+const paidUntil = (b) => !!b && b.status === "cancelado" && !!b.next_due && b.next_due > TODAY();
+/* passou o dia da 1ª cobrança e o Asaas ainda não respondeu: a assinatura já existe, então nunca pede outra */
+const isCardDue = (b) => !!b && b.status === "cortesia_fim" && DF_PLANOS.some((p) => p.id === b.plan);
 const trialDay1 = () => iso(addDays(today(), TESTE_DIAS)).split("-").reverse().join("/"); // dia da 1ª cobrança
-const billLive = (b) => !!b && (["teste", "ativo", "atrasado"].includes(b.status) || isCardTrial(b));
-const billText = (b) => isCardTrial(b) ? "Teste grátis · cartão cadastrado" : BILL_LABEL[b.status] || b.status;
+const billLive = (b) => !!b && (["teste", "ativo", "atrasado"].includes(b.status) || isCardTrial(b) || isCardDue(b));
+const billText = (b) => isCardTrial(b) ? "Teste grátis · cartão cadastrado" : isCardDue(b) ? "Confirmando a 1ª cobrança no cartão" : BILL_LABEL[b.status] || b.status;
 const BILL_LABEL = { cortesia: "Teste grátis · sem cobrança", cortesia_fim: "Seu teste grátis terminou", pendente: "Falta cadastrar o cartão", teste: "Aguardando o pagamento da 1ª fatura", ativo: "Assinatura ativa", atrasado: "Fatura vencida · app bloqueado até o pagamento", cancelado: "Assinatura cancelada" };
 var payCard = { num: "", name: "", exp: "", cvv: "", done: false };
 const payClear = () => { payCard = { num: "", name: "", exp: "", cvv: "", done: false }; };
@@ -4608,6 +4613,8 @@ function dfGate() {
     billLoad();
     if (!bill.loaded) return "wait";
     if (bill.err) return "";
+    if (isCardDue(bill.data) && bill.data.next_due >= iso(addDays(today(), -3))) return ""; // até 3 dias para o banco confirmar o cartão
+    if (paidUntil(bill.data)) return ""; // cancelou, mas o mês já está pago
     return bill.data && ["cortesia", "ativo"].includes(bill.data.status) ? "" : "lock"; // só libera com fatura paga; fatura vencida bloqueia (decisão do isac, 21/12)
   }
   return dfCurrent() ? "" : "lock";
@@ -4643,15 +4650,15 @@ views.assinatura = () => {
   const b = DF_PAY.ativo && bill.data;
   const pct = sel.ate === null ? 100 : Math.min(100, Math.round((n / sel.ate) * 100));
   const locked = dfGate() === "lock";
-  if (b && b.status === "cortesia_fim" && !state.trialGo) return trialEndView(b);
+  if (b && b.status === "cortesia_fim" && !isCardDue(b) && !state.trialGo) return trialEndView(b);
   return `<div class="stack">
-    ${locked ? `<div class="fin-alert">${icon("lock", "i")}<span class="grow">${b && b.status === "atrasado" ? `<b>Fatura vencida</b>O app fica bloqueado até o pagamento. Pague a fatura abaixo e o acesso volta sozinho.` : b && b.status === "cortesia_fim" ? `<b>Escolha seu plano para continuar</b>Seu teste grátis terminou. Escolha um dos planos abaixo e pague a primeira mensalidade: o app volta assim que o pagamento for confirmado.` : b && b.status === "teste" ? `<b>Falta pagar a fatura</b>O app é liberado assim que o pagamento for confirmado. Pague a fatura abaixo.` : b && b.status === "pendente" ? `<b>Falta cadastrar o cartão</b>O teste grátis começa assim que o cartão for cadastrado. Nada é cobrado hoje.` : `<b>Escolha seu plano para começar</b>Para usar o Dojo Fácil, escolha um dos planos abaixo. O plano indicado já está marcado pelo número de alunos.`}</span></div>` : ""}
+    ${locked ? `<div class="fin-alert">${icon("lock", "i")}<span class="grow">${b && b.status === "atrasado" ? `<b>Fatura vencida</b>O app fica bloqueado até o pagamento. Pague a fatura abaixo e o acesso volta sozinho.` : isCardDue(b) ? `<b>Ainda não recebemos a confirmação do cartão</b>Sua assinatura já existe, não precisa assinar de novo. Toque em conferir ou fale com o suporte.` : b && b.status === "cortesia_fim" ? `<b>Escolha seu plano para continuar</b>Seu teste grátis terminou. Escolha um dos planos abaixo e pague a primeira mensalidade: o app volta assim que o pagamento for confirmado.` : b && b.status === "teste" ? `<b>Falta pagar a fatura</b>O app é liberado assim que o pagamento for confirmado. Pague a fatura abaixo.` : b && b.status === "pendente" ? `<b>Falta cadastrar o cartão</b>O teste grátis começa assim que o cartão for cadastrado. Nada é cobrado hoje.` : `<b>Escolha seu plano para começar</b>Para usar o Dojo Fácil, escolha um dos planos abaixo. O plano indicado já está marcado pelo número de alunos.`}</span></div>` : ""}
     <div class="hello">
       <span class="eyebrow">${icon("credit", "i", "width:18px;height:18px")}Plano do Dojo Fácil</span>
       <h2>${n} ${n === 1 ? "aluno ativo" : "alunos ativos"}</h2>
       <p>O plano acompanha o tamanho da sua turma: quanto mais alunos, maior o plano. Indicamos a ${rec.nome}.</p>
     </div>
-    ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(billText(b))}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · ${isCardTrial(b) ? `1ª cobrança de ${brl(b.value_cents)} em` : b.status === "pendente" ? "1ª cobrança em" : b.status === "cortesia" ? "grátis até" : b.status === "cortesia_fim" ? "terminou em" : "próximo vencimento"} ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span></div>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<button type="button" class="btn" style="margin-top:12px" data-a="pixOpen">${icon("qr")}Pagar agora · Pix, boleto ou cartão</button><p class="muted small" style="margin:8px 0 0;line-height:1.5">Assim que o pagamento for confirmado, o app é liberado sozinho.</p><button type="button" class="btn outline" style="margin-top:10px" data-a="payCheck">Já paguei, conferir</button>` : ""}${b.status === "pendente" ? `<button type="button" class="btn" style="margin-top:12px" data-a="payTrial">Cadastrar o cartão e testar ${TESTE_DIAS} dias grátis</button><button type="button" class="btn outline" style="margin-top:10px" data-a="payCheck">Já cadastrei, conferir</button>` : ""}${billLive(b) ? `<button class="link small" style="margin-top:10px" data-a="payCancel">${isCardTrial(b) ? "Cancelar o teste (nada é cobrado)" : "Cancelar assinatura"}</button>` : ""}</div>` : ""}
+    ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(billText(b))}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · ${isCardTrial(b) ? `1ª cobrança de ${brl(b.value_cents)} em` : b.status === "cancelado" ? "acesso até" : b.status === "pendente" ? "1ª cobrança em" : b.status === "cortesia" ? "grátis até" : b.status === "cortesia_fim" ? "terminou em" : "próximo vencimento"} ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span></div>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<button type="button" class="btn" style="margin-top:12px" data-a="pixOpen">${icon("qr")}Pagar agora · Pix, boleto ou cartão</button><p class="muted small" style="margin:8px 0 0;line-height:1.5">Assim que o pagamento for confirmado, o app é liberado sozinho.</p><button type="button" class="btn outline" style="margin-top:10px" data-a="payCheck">Já paguei, conferir</button>` : ""}${b.status === "pendente" ? `<button type="button" class="btn" style="margin-top:12px" data-a="payTrial">Cadastrar o cartão e testar ${TESTE_DIAS} dias grátis</button><button type="button" class="btn outline" style="margin-top:10px" data-a="payCheck">Já cadastrei, conferir</button>` : ""}${isCardDue(b) ? `<button type="button" class="btn outline" style="margin-top:12px" data-a="payCheck">Conferir</button>` : ""}${billLive(b) ? `<button class="link small" style="margin-top:10px" data-a="payCancel">${isCardTrial(b) ? "Cancelar o teste (nada é cobrado)" : "Cancelar assinatura"}</button>` : ""}</div>` : ""}
     <div class="df-plans" role="radiogroup" aria-label="Planos do Dojo Fácil">
       ${DF_PLANOS.map((p) => {
         const ok = dfFits(p, n), on = p.id === sel.id;
@@ -4701,7 +4708,7 @@ function payAsaas(sel, n) {
       <button class="btn ${trial ? "outline" : ""}" type="submit" value="agora" ${state.payBusy ? "disabled" : ""}>${trial ? "" : icon("lock")}${state.payBusy ? "Um momento…" : has ? `Mudar para ${sel.nome}` : trial ? "Sem cartão? Pague hoje por Pix ou boleto" : `Assinar ${sel.nome} · ${brl(sel.preco)}/mês`}</button>
       ${has ? "" : `<div class="fin-alert">${icon("ok", "i")}<span class="grow"><b>${trial ? "Se pagar hoje, sem o teste" : "Como funciona"}</b>Ao confirmar, abre o pagamento de ${brl(sel.preco)}, com vencimento hoje (${new Date().toLocaleDateString("pt-BR")}). Você paga com Pix, boleto ou cartão. O app é liberado assim que o pagamento for confirmado. Todo mês chega uma fatura nova de ${brl(sel.preco)} por e-mail; se ela vencer sem pagamento, o app fica bloqueado até pagar. Para cancelar, abra Assinatura e toque em Cancelar assinatura.</span></div>`}
       <p class="muted small" style="margin:12px 4px 0;text-align:center;line-height:1.5"><b>Total: ${brl(sel.preco)} por mês.</b> A assinatura renova sozinha todo mês e o plano acompanha o número de alunos ativos: se a turma crescer, avisamos antes de qualquer mudança de valor. Cancele quando quiser. Se cancelar em até 7 dias da primeira assinatura, devolvemos o valor pago.</p>
-      <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O pagamento é processado pelo Asaas. O cartão é digitado na página segura do Asaas: o Dojo Fácil não recebe os dados do cartão. Seu nome, CPF/CNPJ e e-mail são enviados ao Asaas para criar a cobrança. Ao assinar, você concorda com os Termos de Uso e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+      <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O pagamento é processado pelo Asaas. O cartão é digitado na página segura do Asaas: o Dojo Fácil não recebe os dados do cartão. Seu nome, CPF/CNPJ e e-mail são enviados ao Asaas para criar a cobrança. Ao assinar, você concorda com os <a href="termos-de-uso.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
     </form>
   </div>`;
 }
@@ -5016,7 +5023,7 @@ function admStOf(a) {
   if (a.adm && a.adm.status) return a.adm.status;
   const b = a.bill && String(a.bill.status || "");
   if (b === "teste") return "pendente"; /* no Asaas, "teste" é a 1ª fatura criada e ainda não paga */
-  if (isCardTrial(a.bill)) return "teste"; /* 7 dias grátis com cartão cadastrado */
+  if (isCardTrial(a.bill) && a.bill.next_due >= TODAY()) return "teste"; /* 7 dias grátis com cartão cadastrado */
   if (b && ADM_ST[b]) return b;
   return a.df ? "plano" : "sem";
 }
@@ -6981,7 +6988,7 @@ auth.assinar = () => {
         <p class="small" style="margin:14px 4px 18px;text-align:center;line-height:1.5">${trialTerms(sel)}</p>
         <button class="btn outline" type="submit" value="agora" ${ck.busy ? "disabled" : ""}>Sem cartão? Pague hoje por Pix ou boleto</button>
         <p class="muted small" style="margin:14px 4px 0;text-align:center;line-height:1.5"><b>Total: ${brl(sel.preco)} por mês.</b> Se pagar hoje, sem o teste, a primeira fatura vence hoje e o app é liberado quando ela for paga. A assinatura renova sozinha todo mês; cancele quando quiser. Se cancelar em até 7 dias da primeira assinatura, devolvemos o valor pago.</p>
-        <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O pagamento é processado pelo Asaas. Seu nome, CPF/CNPJ e e-mail são enviados ao Asaas para criar a cobrança. Ao continuar, você concorda com os Termos de Uso e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+        <p class="muted small" style="margin:8px 4px 0;text-align:center;line-height:1.5">O pagamento é processado pelo Asaas. Seu nome, CPF/CNPJ e e-mail são enviados ao Asaas para criar a cobrança. Ao continuar, você concorda com os <a href="termos-de-uso.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
       </form>
       <div class="signup"><span>Já tem conta?</span><button class="link" data-a="goAuth" data-to="login">Entrar</button></div>
     </div>`;
