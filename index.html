@@ -3391,7 +3391,8 @@ function shell() {
   if (isAdminOnly() && !ADM_VIEWS.includes(state.view)) state.view = "painel";
   if (isMestre() && !visit && admStale(myTk, 120000)) setTimeout(myTkLoad, 0);
   const gate = dfGate();
-  if (gate && state.view !== "assinatura") { state.view = "assinatura"; state.payStep = ""; }
+  if (gate && state.view !== "assinatura") { state.gateFrom = state.view; state.view = "assinatura"; state.payStep = ""; }
+  else if (!gate && state.gateFrom) { if (state.view === "assinatura" && !state.payStep) state.view = state.gateFrom; state.gateFrom = null; }
   const items = navItems();
   const u = state.user;
   const tabs = items.slice(0, isStaff() ? 5 : 4).concat([["mais", "Mais", "more"]]);
@@ -4519,7 +4520,7 @@ function pixClick(a, v) {
     }, () => toast("Sem conexão com o servidor. Tente de novo."));
   }
 }
-const BILL_LABEL = { cortesia: "Cortesia de 30 dias (sem cobrança)", cortesia_fim: "Sua cortesia terminou. Escolha um plano para continuar", pendente: "Aguardando pagamento", teste: "Aguardando o pagamento da 1ª fatura", ativo: "Assinatura ativa", atrasado: "Fatura vencida · app bloqueado até o pagamento", cancelado: "Assinatura cancelada" };
+const BILL_LABEL = { cortesia: "Teste grátis · sem cobrança", cortesia_fim: "Seu teste grátis terminou", pendente: "Aguardando pagamento", teste: "Aguardando o pagamento da 1ª fatura", ativo: "Assinatura ativa", atrasado: "Fatura vencida · app bloqueado até o pagamento", cancelado: "Assinatura cancelada" };
 var payCard = { num: "", name: "", exp: "", cvv: "", done: false };
 const payClear = () => { payCard = { num: "", name: "", exp: "", cvv: "", done: false }; };
 const dfCount = () => myStudents().filter((s) => s.active).length;
@@ -4569,6 +4570,23 @@ function dfGate() {
   return dfCurrent() ? "" : "lock";
 }
 
+/* fim do teste grátis: antes dos planos, a pergunta */
+const trialDate = (d) => String(d || "").split("-").reverse().join("/");
+function trialEndView(b) {
+  return `<div class="stack">
+    <div class="hello">
+      <span class="eyebrow">${icon("credit", "i", "width:18px;height:18px")}Seu teste grátis terminou</span>
+      <h2>Vamos continuar com o Dojo Fácil?</h2>
+      <p>${b.next_due ? `O teste foi até ${esc(trialDate(b.next_due))}. ` : ""}Tudo o que você cadastrou continua guardado: alunos, chamadas, graduações e financeiro.</p>
+    </div>
+    <div class="panel">
+      <button class="btn" data-a="payTrialYes">Sim, vamos continuar</button>
+      <p class="muted small" style="margin:10px 4px 0;text-align:center;line-height:1.5">Você escolhe o plano e paga a primeira mensalidade por Pix, boleto ou cartão. O app volta assim que o pagamento for confirmado.</p>
+    </div>
+    <button class="df-lock-out" data-a="logout">Agora não, sair da conta</button>
+    <p class="muted small" style="text-align:center;margin:6px 0 0;line-height:1.6">Seus dados continuam guardados. <a href="politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> · <a href="excluir-conta.html" target="_blank" rel="noopener">Excluir conta e dados</a></p>
+  </div>`;
+}
 views.assinatura = () => {
   if (!isMestre()) return `<div class="panel">${empty("Só o Professor responsável", "O plano do Dojo Fácil é escolhido pelo Professor responsável da academia.")}</div>`;
   finEnsure();
@@ -4582,14 +4600,15 @@ views.assinatura = () => {
   const b = DF_PAY.ativo && bill.data;
   const pct = sel.ate === null ? 100 : Math.min(100, Math.round((n / sel.ate) * 100));
   const locked = dfGate() === "lock";
+  if (b && b.status === "cortesia_fim" && !state.trialGo) return trialEndView(b);
   return `<div class="stack">
-    ${locked ? `<div class="fin-alert">${icon("lock", "i")}<span class="grow">${b && b.status === "atrasado" ? `<b>Fatura vencida</b>O app fica bloqueado até o pagamento. Pague a fatura abaixo e o acesso volta sozinho.` : b && b.status === "teste" ? `<b>Falta pagar a fatura</b>O app é liberado assim que o pagamento for confirmado. Pague a fatura abaixo.` : `<b>Escolha seu plano para começar</b>Para usar o Dojo Fácil, escolha um dos planos abaixo. O plano indicado já está marcado pelo número de alunos.`}</span></div>` : ""}
+    ${locked ? `<div class="fin-alert">${icon("lock", "i")}<span class="grow">${b && b.status === "atrasado" ? `<b>Fatura vencida</b>O app fica bloqueado até o pagamento. Pague a fatura abaixo e o acesso volta sozinho.` : b && b.status === "cortesia_fim" ? `<b>Escolha seu plano para continuar</b>Seu teste grátis terminou. Escolha um dos planos abaixo e pague a primeira mensalidade: o app volta assim que o pagamento for confirmado.` : b && b.status === "teste" ? `<b>Falta pagar a fatura</b>O app é liberado assim que o pagamento for confirmado. Pague a fatura abaixo.` : `<b>Escolha seu plano para começar</b>Para usar o Dojo Fácil, escolha um dos planos abaixo. O plano indicado já está marcado pelo número de alunos.`}</span></div>` : ""}
     <div class="hello">
       <span class="eyebrow">${icon("credit", "i", "width:18px;height:18px")}Plano do Dojo Fácil</span>
       <h2>${n} ${n === 1 ? "aluno ativo" : "alunos ativos"}</h2>
       <p>O plano acompanha o tamanho da sua turma: quanto mais alunos, maior o plano. Indicamos a ${rec.nome}.</p>
     </div>
-    ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(BILL_LABEL[b.status] || b.status)}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · próximo vencimento ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span></div>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<button type="button" class="btn" style="margin-top:12px" data-a="pixOpen">${icon("qr")}Pagar agora · Pix, boleto ou cartão</button><p class="muted small" style="margin:8px 0 0;line-height:1.5">Assim que o pagamento for confirmado, o app é liberado sozinho.</p><button type="button" class="btn outline" style="margin-top:10px" data-a="payCheck">Já paguei, conferir</button>` : ""}${b.status !== "cancelado" ? `<button class="link small" style="margin-top:10px" data-a="payCancel">Cancelar assinatura</button>` : ""}</div>` : ""}
+    ${b ? `<div class="panel"><div class="row"><span class="grow"><b>${esc(BILL_LABEL[b.status] || b.status)}</b><small>${esc((DF_PLANOS.find((p) => p.id === b.plan) || {}).nome || "")}${b.next_due ? ` · ${b.status === "cortesia" ? "grátis até" : b.status === "cortesia_fim" ? "terminou em" : "próximo vencimento"} ${esc(String(b.next_due).split("-").reverse().join("/"))}` : ""}</small></span></div>${b.invoice_url && b.status !== "ativo" && b.status !== "cancelado" ? `<button type="button" class="btn" style="margin-top:12px" data-a="pixOpen">${icon("qr")}Pagar agora · Pix, boleto ou cartão</button><p class="muted small" style="margin:8px 0 0;line-height:1.5">Assim que o pagamento for confirmado, o app é liberado sozinho.</p><button type="button" class="btn outline" style="margin-top:10px" data-a="payCheck">Já paguei, conferir</button>` : ""}${!["cancelado", "cortesia", "cortesia_fim"].includes(b.status) ? `<button class="link small" style="margin-top:10px" data-a="payCancel">Cancelar assinatura</button>` : ""}</div>` : ""}
     <div class="df-plans" role="radiogroup" aria-label="Planos do Dojo Fácil">
       ${DF_PLANOS.map((p) => {
         const ok = dfFits(p, n), on = p.id === sel.id;
@@ -4761,6 +4780,7 @@ document.addEventListener("submit", (e) => {
 
 function payClick(a, id, v) {
   if (!isMestre()) return;
+  if (a === "payTrialYes") { state.trialGo = true; render(); window.scrollTo(0, 0); return; }
   if (a === "payOpen") { state.payStep = ""; payClear(); go("assinatura"); return; }
   if (a === "payPlan") { state.payPlan = v; render(); return; }
   if (a === "payGo") { state.payStep = "pagar"; state.payTab = "cartao"; payClear(); render(); window.scrollTo(0, 0); return; }
